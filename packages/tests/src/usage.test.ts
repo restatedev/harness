@@ -13,8 +13,8 @@ import {
   usageOf,
   type ModelResponse,
   type RunUsage,
-} from "@restatedev/agentlib";
-import {runHandler} from "./replay-harness.mjs";
+} from "@restatedev/harness";
+import {runHandler} from "./replay-runner.mjs";
 import {testContext} from "./helpers.js";
 
 const usage = {

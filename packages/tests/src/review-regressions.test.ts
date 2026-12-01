@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import * as r from "@restatedev/restate-sdk-gen";
 import {z} from "zod";
-import {agent, handoff, Conversation, tool, type ModelResponse} from "@restatedev/agentlib";
+import {agent, handoff, Conversation, tool, type ModelResponse} from "@restatedev/harness";
 import {testContext, memoryStore} from "./helpers.js";
 
 const context = () => testContext("review");

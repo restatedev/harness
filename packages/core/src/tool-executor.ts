@@ -34,7 +34,7 @@ import {jsonSchema, toolOutput} from "./validation.js";
 /** Set on a tool's context: forwards an event of a sub-agent or fork the tool runs
  * as progress of the call. Unlike `context.progress`, it applies no size limit: the
  * event comes from a run that has limits of its own, not from the tool. */
-export const FORWARD_PROGRESS = Symbol("agentlib.forwardProgress");
+export const FORWARD_PROGRESS = Symbol("harness.forwardProgress");
 type ForwardProgress = (event: ProgressEvent) => Operation<void>;
 
 /** The context's forwarder for a sub-agent's or fork's events, or `progress` when

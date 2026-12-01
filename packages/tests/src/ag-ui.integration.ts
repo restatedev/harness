@@ -9,7 +9,7 @@ import type {AddressInfo} from "node:net";
 import {after, before, mock, test} from "node:test";
 import {HttpAgent} from "@ag-ui/client";
 import {RestateContainer, RestateTestEnvironment} from "@restatedev/restate-sdk-testcontainers";
-import type {Model, ModelResponse} from "@restatedev/agentlib";
+import type {Model, ModelResponse} from "@restatedev/harness";
 
 // Status questions look the order up, highlighting runs the client's tool,
 // and anything else cancels the order.
@@ -29,8 +29,8 @@ const orders: Model = function* (request): Generator<never, ModelResponse> {
   const turn = request.messages.filter((message) => message.role === "user").length;
   return {type: "tool_calls", calls: [{id: `${name}-${turn}`, name, input: {orderId: "O-7"}}]};
 };
-mock.module("@restatedev/agentlib/provider", {namedExports: {aiModel: () => orders}});
-const {agUiThread, agUiHandler} = await import("@restatedev/agentlib-examples/ag-ui");
+mock.module("@restatedev/harness/provider", {namedExports: {aiModel: () => orders}});
+const {agUiThread, agUiHandler} = await import("@restatedev/harness-examples/ag-ui");
 
 let env: RestateTestEnvironment;
 let server: Server;

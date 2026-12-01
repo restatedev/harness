@@ -19,9 +19,9 @@ import {
   type ProgressEvent,
   type SkillSource,
   type ToolResult,
-} from "@restatedev/agentlib";
-import {aiModel} from "@restatedev/agentlib/provider";
-import {runHandler} from "./replay-harness.mjs";
+} from "@restatedev/harness";
+import {aiModel} from "@restatedev/harness/provider";
+import {runHandler} from "./replay-runner.mjs";
 import {memoryStore} from "./helpers.js";
 import {
   call,

@@ -6,9 +6,9 @@ import {createGoogleGenerativeAI} from "@ai-sdk/google";
 import {createOpenAI} from "@ai-sdk/openai";
 import {execute} from "@restatedev/restate-sdk-gen";
 import type {LanguageModel} from "ai";
-import {agent} from "@restatedev/agentlib";
-import {aiModel} from "@restatedev/agentlib/provider";
-import {runHandler} from "./replay-harness.mjs";
+import {agent} from "@restatedev/harness";
+import {aiModel} from "@restatedev/harness/provider";
+import {runHandler} from "./replay-runner.mjs";
 
 // The real provider packages parse the error; only HTTP is faked.
 type Fetch = typeof globalThis.fetch;

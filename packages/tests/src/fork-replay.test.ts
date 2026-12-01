@@ -8,8 +8,8 @@ import {test} from "node:test";
 import type {Context} from "@restatedev/restate-sdk";
 import * as r from "@restatedev/restate-sdk-gen";
 import {z} from "zod";
-import {journaledModel, tool, type ModelRequest, type ModelResponse} from "@restatedev/agentlib";
-import {runHandler} from "./replay-harness.mjs";
+import {journaledModel, tool, type ModelRequest, type ModelResponse} from "@restatedev/harness";
+import {runHandler} from "./replay-runner.mjs";
 import {
   call,
   calls,

@@ -233,7 +233,7 @@ importers:
       '@ai-sdk/openai':
         specifier: 4.0.13
         version: 4.0.13(zod@4.6.5)
-      '@restatedev/agentlib':
+      '@restatedev/harness':
         specifier: workspace:*
         version: link:../core
       '@restatedev/restate-sdk':
@@ -269,10 +269,10 @@ importers:
       '@ai-sdk/openai':
         specifier: 4.0.13
         version: 4.0.13(zod@4.6.5)
-      '@restatedev/agentlib':
+      '@restatedev/harness':
         specifier: workspace:*
         version: link:../core
-      '@restatedev/agentlib-examples':
+      '@restatedev/harness-examples':
         specifier: workspace:*
         version: link:../examples
       '@restatedev/restate-sdk':

@@ -22,7 +22,7 @@ import {
   type ModelRequest,
   type ModelResponse,
   type ToolContext,
-} from "@restatedev/agentlib";
+} from "@restatedev/harness";
 import {testContext} from "./helpers.js";
 
 const context = () => testContext("test-run");

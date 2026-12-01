@@ -1,14 +1,14 @@
 {
-  "name": "restate-agents",
+  "name": "restate-harness",
   "interface": {
-    "displayName": "Restate Agents"
+    "displayName": "Restate Harness"
   },
   "plugins": [
     {
-      "name": "restate-agents",
+      "name": "restate-harness",
       "source": {
         "source": "local",
-        "path": "./plugins/restate-agents"
+        "path": "./plugins/restate-harness"
       },
       "policy": {
         "installation": "AVAILABLE",

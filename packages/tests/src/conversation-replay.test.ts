@@ -1,5 +1,5 @@
 // A run's saves are journaled writes, so a replay must make the same writes in
-// the same order. The in-process harness journals only run steps, so this store
+// the same order. The in-process replay runner journals only run steps, so this store
 // journals its reads and writes as run steps; Restate journals state the same way.
 // Each test resumes the invocation from every journal entry and checks that it
 // ends with the same output and the same stored conversation.
@@ -15,8 +15,8 @@ import {
   tool,
   type ConversationStore,
   type ModelResponse,
-} from "@restatedev/agentlib";
-import {runHandler} from "./replay-harness.mjs";
+} from "@restatedev/harness";
+import {runHandler} from "./replay-runner.mjs";
 
 type Store = Map<string, unknown>;
 

@@ -11,10 +11,10 @@ import {
   type ModelRequest,
   type ModelResponse,
   type ProgressEvent,
-} from "@restatedev/agentlib";
+} from "@restatedev/harness";
 import {z} from "zod";
 import {history} from "../../core/src/validation.js";
-import {runHandler} from "./replay-harness.mjs";
+import {runHandler} from "./replay-runner.mjs";
 import {memoryStore, testContext} from "./helpers.js";
 
 const context = () => testContext("context-compaction");

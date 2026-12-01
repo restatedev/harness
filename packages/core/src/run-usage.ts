@@ -5,7 +5,7 @@ import {reportedUsage} from "./validation.js";
 
 /** The tracker a sub-agent run adds its totals to: set on a run's context, so
  * tool contexts carry it, and passed by `agentTool` in the sub-agent's options. */
-export const PARENT_USAGE = Symbol("agentlib.parentUsage");
+export const PARENT_USAGE = Symbol("harness.parentUsage");
 
 /** Sums the usage one run's model calls report. Every counted response comes
  * from the journal, so a replay rebuilds the same totals. */

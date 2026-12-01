@@ -15,9 +15,9 @@ import {
   tool,
   ToolError,
   type ToolResult,
-} from "@restatedev/agentlib";
-import {programTool} from "@restatedev/agentlib/program";
-import {runHandler} from "./replay-harness.mjs";
+} from "@restatedev/harness";
+import {programTool} from "@restatedev/harness/program";
+import {runHandler} from "./replay-runner.mjs";
 import {testContext} from "./helpers.js";
 const done: ModelResponse = {type: "final", text: "done"};
 const context = () => testContext("code-mode");

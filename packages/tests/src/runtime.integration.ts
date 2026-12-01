@@ -25,11 +25,11 @@ import {
   type ModelResponse,
   type ToolCall,
   type ConversationBackend,
-} from "@restatedev/agentlib";
-import {programTool} from "@restatedev/agentlib/program";
-import {restateTools} from "@restatedev/agentlib/discovery";
-import {modelGateway} from "@restatedev/agentlib/provider";
-import {aiSession} from "@restatedev/agentlib-examples/support-session";
+} from "@restatedev/harness";
+import {programTool} from "@restatedev/harness/program";
+import {restateTools} from "@restatedev/harness/discovery";
+import {modelGateway} from "@restatedev/harness/provider";
+import {aiSession} from "@restatedev/harness-examples/support-session";
 const final: ModelResponse = {type: "final", text: "done"};
 const base = {description: "fixture", input: z.object({})};
 const effects = new Map<string, number>();
@@ -109,7 +109,7 @@ const relay = r.service({
   },
 });
 const runner = r.service({
-  name: "SdkHarness",
+  name: "SdkRunner",
   handlers: {
     /** An agent whose tool calls the failing child, directly or through the relay. */
     *remoteAgentFailure({kind, via}: {kind: RemoteFailure; via: "direct" | "relay"}) {
@@ -875,8 +875,8 @@ const counterService = r.implement(counterIface, {
   },
 });
 const counterOf = (input: JsonValue) => (input as {counter: string}).counter;
-const serviceToolHarness = r.service({
-  name: "ServiceToolHarness",
+const serviceToolFixture = r.service({
+  name: "ServiceToolFixture",
   handlers: {
     // A single multiplexed tool routes to the handler the model selects.
     *multiplexed() {
@@ -955,7 +955,7 @@ before(
         aiSession,
         refundService,
         counterService,
-        serviceToolHarness,
+        serviceToolFixture,
         failingChild,
         relay,
       ],
@@ -972,12 +972,12 @@ void test("terminal error metadata survives an RPC, directly and through a relay
   const stop = {
     code: 500,
     message: "stop the agent",
-    metadata: {"agentlib.kind": "agent-terminal"},
+    metadata: {"harness.kind": "agent-terminal"},
   };
   const missing = {
     code: 500,
     message: "ticket not found",
-    metadata: {"agentlib.code": "not_found"},
+    metadata: {"harness.code": "not_found"},
   };
   assert.deepEqual(seen, [
     {kind: "agent-terminal", via: "direct", failed: true, ...stop},
@@ -1269,7 +1269,7 @@ void test(
   "serviceTool routes a multiplexed call to the interface's handler and returns its result",
   {timeout: 20000},
   async () => {
-    const result = await connect({url: env.baseUrl()}).client(serviceToolHarness).multiplexed();
+    const result = await connect({url: env.baseUrl()}).client(serviceToolFixture).multiplexed();
     assert.equal(result.status, "completed");
     // The refund handler's result flows back through the tool into the transcript.
     assert.match(JSON.stringify(result.messages), /re_O-1/);
@@ -1280,7 +1280,7 @@ void test(
   {timeout: 20000},
   async () => {
     const ingress = connect({url: env.baseUrl()});
-    const result = await ingress.client(serviceToolHarness).keyed();
+    const result = await ingress.client(serviceToolFixture).keyed();
     assert.equal(result.status, "completed");
     const totals = await Promise.all(
       ["keyed-a", "fixed", "keyed-c"].map((key) => ingress.client(counterIface, key).total()),
@@ -1292,7 +1292,7 @@ void test(
   "serviceTool scoped to a void handler invokes it with no argument",
   {timeout: 20000},
   async () => {
-    const result = await connect({url: env.baseUrl()}).client(serviceToolHarness).scoped();
+    const result = await connect({url: env.baseUrl()}).client(serviceToolFixture).scoped();
     assert.equal(result.status, "completed");
     assert.match(JSON.stringify(result.messages), /refundWindowDays/);
   },

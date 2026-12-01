@@ -16,9 +16,9 @@ import {
   messagesOf,
   type ModelRequest,
   type ModelResponse,
-} from "@restatedev/agentlib";
-import {aiModel} from "@restatedev/agentlib/provider";
-import {runHandler} from "./replay-harness.mjs";
+} from "@restatedev/harness";
+import {aiModel} from "@restatedev/harness/provider";
+import {runHandler} from "./replay-runner.mjs";
 import {memoryStore, testContext} from "./helpers.js";
 const ctx = () => testContext("compose");
 const usage = {
@@ -784,7 +784,7 @@ void test("provider failures a retry cannot fix fail the run terminally", async 
 
 void test("a throttled provider call stays retryable", async () => {
   const {run, calls} = failing(rejected(429, true));
-  // The harness surfaces a retryable failure instead of retrying it.
+  // The replay runner surfaces a retryable failure instead of retrying it.
   await assert.rejects(run, /SDK failure.*status 429/);
   assert.equal(calls(), 1);
 });

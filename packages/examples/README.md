@@ -508,7 +508,7 @@ The SDK does not read files itself. This lesson's `folderSkills` reads
 [skills/](skills), laid out like Anthropic's Agent Skills: one folder per
 skill, with a `SKILL.md` whose frontmatter gives its `name` and `description`.
 Skills defined in code need no folder: use `skills([{name, description,
-instructions, files}])` from `@restatedev/agentlib`.
+instructions, files}])` from `@restatedev/harness`.
 
 ```sh
 curl "$RESTATE_CALL_URL/SkilledWriter/write" --json '{"request":"Release notes for 2.4.0: added CSV export, fixed the login redirect loop, bumped lodash."}'
@@ -529,7 +529,7 @@ example, use Anthropic with `ANTHROPIC_API_KEY`:
 
 ```ts
 import {anthropic} from "@ai-sdk/anthropic";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 const model = aiModel({
   model: anthropic("claude-sonnet-5-5"),

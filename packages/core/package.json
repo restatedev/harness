@@ -1,5 +1,5 @@
 {
-  "name": "@restatedev/agentlib",
+  "name": "@restatedev/harness",
   "version": "0.3.1",
   "description": "Embeddable AI agents native to Restate coroutines",
   "keywords": [
@@ -9,15 +9,15 @@
     "restate",
     "workflow"
   ],
-  "homepage": "https://github.com/restatedev/agentlib#readme",
+  "homepage": "https://github.com/restatedev/harness#readme",
   "bugs": {
-    "url": "https://github.com/restatedev/agentlib/issues"
+    "url": "https://github.com/restatedev/harness/issues"
   },
   "license": "MIT",
   "author": "Restate Developers",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/restatedev/agentlib.git"
+    "url": "git+https://github.com/restatedev/harness.git"
   },
   "files": [
     "dist",

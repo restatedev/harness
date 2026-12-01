@@ -10,8 +10,8 @@ import {
   tool,
   type ModelResponse,
   type ProgressEvent,
-} from "@restatedev/agentlib";
-import {runHandler} from "./replay-harness.mjs";
+} from "@restatedev/harness";
+import {runHandler} from "./replay-runner.mjs";
 import {testContext} from "./helpers.js";
 const ctx = () => testContext("progress");
 const done: ModelResponse = {type: "final", text: "done"};

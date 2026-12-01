@@ -3,7 +3,7 @@ import {ToolError} from "./errors.js";
 import type {RunResult, ToolContext} from "./types.js";
 
 /** Set on a run's context, so the fork tool can copy the run that called it. */
-export const FORK_SOURCE = Symbol("agentlib.forkSource");
+export const FORK_SOURCE = Symbol("harness.forkSource");
 
 /** A fork tool's limits. Each fork tool passes one object on every call, and a
  * run counts its running forks per object, so each tool's limit holds on its own. */

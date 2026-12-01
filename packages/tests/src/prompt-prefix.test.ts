@@ -8,7 +8,7 @@ import {
   type Model,
   type ModelRequest,
   type ModelResponse,
-} from "@restatedev/agentlib";
+} from "@restatedev/harness";
 import {z} from "zod";
 import {testContext} from "./helpers.js";
 

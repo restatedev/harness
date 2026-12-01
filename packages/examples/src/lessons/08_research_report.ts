@@ -3,10 +3,10 @@
 // Source links and the differences are documented in ../../README.md.
 import {TerminalError} from "@restatedev/restate-sdk";
 import * as restate from "@restatedev/restate-sdk-gen";
-import {agent, tool, ToolError} from "@restatedev/agentlib";
+import {agent, tool, ToolError} from "@restatedev/harness";
 import {z} from "zod";
 import {openai} from "@ai-sdk/openai";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 const model = aiModel({
   model: openai("gpt-5.6-luna"),

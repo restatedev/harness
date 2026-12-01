@@ -3,8 +3,8 @@ import {test} from "node:test";
 import type {Context} from "@restatedev/restate-sdk";
 import * as r from "@restatedev/restate-sdk-gen";
 import {z} from "zod";
-import {agent, asyncTool} from "@restatedev/agentlib";
-import {runHandler} from "./replay-harness.mjs";
+import {agent, asyncTool} from "@restatedev/harness";
+import {runHandler} from "./replay-runner.mjs";
 
 void test("tool descriptions expose selected parameters without changing execution or replay", async () => {
   let effects = 0;

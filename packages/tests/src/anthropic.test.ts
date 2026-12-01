@@ -3,9 +3,9 @@ import {test} from "node:test";
 import {createAnthropic} from "@ai-sdk/anthropic";
 import * as r from "@restatedev/restate-sdk-gen";
 import {z} from "zod";
-import {agent, tool} from "@restatedev/agentlib";
-import {aiModel} from "@restatedev/agentlib/provider";
-import {runHandler} from "./replay-harness.mjs";
+import {agent, tool} from "@restatedev/harness";
+import {aiModel} from "@restatedev/harness/provider";
+import {runHandler} from "./replay-runner.mjs";
 
 // Anthropic's strict tools and structured output reject these keywords with a 400.
 const REJECTED = /"(minimum|maximum|exclusiveMinimum|exclusiveMaximum|multipleOf|maxItems)"/;

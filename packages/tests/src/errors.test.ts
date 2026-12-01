@@ -32,9 +32,9 @@ import {
   type RunOptions,
   type Tool,
   type ToolResult,
-} from "@restatedev/agentlib";
+} from "@restatedev/harness";
 import {history} from "../../core/src/validation.js";
-import {runHandler} from "./replay-harness.mjs";
+import {runHandler} from "./replay-runner.mjs";
 import {memoryStore, testContext} from "./helpers.js";
 
 const ctx = () => testContext("errors");
@@ -230,7 +230,7 @@ void test("a guardrail's own ToolError keeps its code, and GuardrailError behave
   const marked = new GuardrailError("Blocked by policy");
   assert.ok(marked instanceof ToolError && marked instanceof TerminalError);
   assert.equal(marked.toolCode, "guardrail_failed");
-  assert.deepEqual(marked.metadata, {"agentlib.code": "guardrail_failed"});
+  assert.deepEqual(marked.metadata, {"harness.code": "guardrail_failed"});
 
   const a = agent({
     tools: {
@@ -1174,7 +1174,7 @@ void test("agent errors survive the journal and RPC through their metadata", () 
   assert.ok(missing instanceof TerminalError);
   assert.equal(missing.toolCode, "not_found");
   assert.equal(missing.code, 500);
-  assert.deepEqual(missing.metadata, {"agentlib.code": "not_found"});
+  assert.deepEqual(missing.metadata, {"harness.code": "not_found"});
   assert.ok(!isAgentTerminal(missing));
 });
 

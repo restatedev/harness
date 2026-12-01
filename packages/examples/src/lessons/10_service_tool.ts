@@ -1,9 +1,9 @@
 // 10: Expose a whole Restate service to the agent as one tool, from its `iface` contract.
 import * as restate from "@restatedev/restate-sdk-gen";
-import {agent, serviceTool} from "@restatedev/agentlib";
+import {agent, serviceTool} from "@restatedev/harness";
 import {z} from "zod";
 import {openai} from "@ai-sdk/openai";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 const model = aiModel({
   model: openai("gpt-5.6-luna"),

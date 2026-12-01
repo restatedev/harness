@@ -1,9 +1,9 @@
 // 03: Keep conversation history between requests to the same object key.
 import * as restate from "@restatedev/restate-sdk-gen";
-import {agent, type Message} from "@restatedev/agentlib";
+import {agent, type Message} from "@restatedev/harness";
 import {z} from "zod";
 import {openai} from "@ai-sdk/openai";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 const model = aiModel({
   model: openai("gpt-5.6-luna"),

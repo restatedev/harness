@@ -20,7 +20,7 @@
       "passThroughEnv": ["DOCKER_*", "TESTCONTAINERS_*"]
     },
     "//#lint": {
-      "dependsOn": ["@restatedev/agentlib#compile", "@restatedev/agentlib-examples#compile"],
+      "dependsOn": ["@restatedev/harness#compile", "@restatedev/harness-examples#compile"],
       "cache": false
     },
     "//#format": {

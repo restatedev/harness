@@ -14,9 +14,9 @@ import {
   tool,
   ToolError,
   type ModelResponse,
-} from "@restatedev/agentlib";
+} from "@restatedev/harness";
 import {history} from "../../core/src/validation.js";
-import {runHandler} from "./replay-harness.mjs";
+import {runHandler} from "./replay-runner.mjs";
 import {testContext} from "./helpers.js";
 const ctx = () => testContext();
 const done: ModelResponse = {type: "final", text: "done"};

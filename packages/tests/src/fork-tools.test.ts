@@ -21,8 +21,8 @@ import {
   type ModelResponse,
   type ModelUsage,
   type ToolResult,
-} from "@restatedev/agentlib";
-import {runHandler} from "./replay-harness.mjs";
+} from "@restatedev/harness";
+import {runHandler} from "./replay-runner.mjs";
 import {
   call,
   calls,

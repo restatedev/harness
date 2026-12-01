@@ -1,5 +1,5 @@
 {
-  "name": "restate-agents",
+  "name": "restate-harness",
   "metadata": {
     "description": "Skills for building agents and applications with Restate's generator SDK",
     "pluginRoot": "plugins"
@@ -9,8 +9,8 @@
   },
   "plugins": [
     {
-      "name": "restate-agents",
-      "source": "restate-agents",
+      "name": "restate-harness",
+      "source": "restate-harness",
       "description": "Build durable AI agents and compose Restate applications with the generator SDK."
     }
   ]

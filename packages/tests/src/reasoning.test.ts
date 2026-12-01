@@ -15,10 +15,10 @@ import {
   type Model,
   type ModelRequest,
   type Reasoning,
-} from "@restatedev/agentlib";
-import {aiModel} from "@restatedev/agentlib/provider";
+} from "@restatedev/harness";
+import {aiModel} from "@restatedev/harness/provider";
 import {estimateTokens} from "../../core/src/context-size.js";
-import {runHandler} from "./replay-harness.mjs";
+import {runHandler} from "./replay-runner.mjs";
 import {memoryStore, testContext} from "./helpers.js";
 
 const context = () => testContext("reasoning");

@@ -3,9 +3,9 @@ import {test} from "node:test";
 import {createOpenAI} from "@ai-sdk/openai";
 import {execute, run, spawn} from "@restatedev/restate-sdk-gen";
 import {z} from "zod";
-import {agent, AgentTerminalError, tool, type ModelUsage} from "@restatedev/agentlib";
-import {aiModel} from "@restatedev/agentlib/provider";
-import {runHandler} from "./replay-harness.mjs";
+import {agent, AgentTerminalError, tool, type ModelUsage} from "@restatedev/harness";
+import {aiModel} from "@restatedev/harness/provider";
+import {runHandler} from "./replay-runner.mjs";
 
 for (const api of ["chat", "responses"] as const) {
   void test(`OpenAI ${api} output keeps AI SDK's strict default and its strictJsonSchema option`, async () => {
@@ -332,7 +332,7 @@ void test("throttled, conflicting and server-side OpenAI errors stay retryable",
       },
     });
     const a = agent({model: aiModel({model: client.chat("test")})});
-    // The harness surfaces a retryable failure instead of retrying it.
+    // The replay runner surfaces a retryable failure instead of retrying it.
     await assert.rejects(
       runHandler((ctx) => execute(ctx, a.run("hello"))),
       new RegExp(`SDK failure.*failed with ${status}`),

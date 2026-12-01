@@ -1,13 +1,13 @@
 {
   "extraKnownMarketplaces": {
-    "restate-agents": {
+    "restate-harness": {
       "source": {
         "source": "github",
-        "repo": "restatedev/agentlib"
+        "repo": "restatedev/harness"
       }
     }
   },
   "enabledPlugins": {
-    "restate-agents@restate-agents": true
+    "restate-harness@restate-harness": true
   }
 }

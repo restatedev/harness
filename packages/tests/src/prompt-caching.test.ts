@@ -3,10 +3,10 @@ import {test} from "node:test";
 import * as r from "@restatedev/restate-sdk-gen";
 import {createAmazonBedrock} from "@ai-sdk/amazon-bedrock";
 import {createAnthropic} from "@ai-sdk/anthropic";
-import {agent, tool, type ModelUsage} from "@restatedev/agentlib";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {agent, tool, type ModelUsage} from "@restatedev/harness";
+import {aiModel} from "@restatedev/harness/provider";
 import {z} from "zod";
-import {runHandler} from "./replay-harness.mjs";
+import {runHandler} from "./replay-runner.mjs";
 
 // The real provider packages render the request; only HTTP is faked.
 const lookup = tool({

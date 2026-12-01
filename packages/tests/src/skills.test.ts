@@ -10,8 +10,8 @@ import {
   type ModelRequest,
   type ModelResponse,
   type SkillSource,
-} from "@restatedev/agentlib";
-import {runHandler} from "./replay-harness.mjs";
+} from "@restatedev/harness";
+import {runHandler} from "./replay-runner.mjs";
 
 const forms = {
   name: "pdf-forms",

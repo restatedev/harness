@@ -1,10 +1,10 @@
 // 17: Give an agent the tools of a remote MCP server.
 import * as restate from "@restatedev/restate-sdk-gen";
-import {agent} from "@restatedev/agentlib";
-import {mcpTools} from "@restatedev/agentlib/mcp";
+import {agent} from "@restatedev/harness";
+import {mcpTools} from "@restatedev/harness/mcp";
 import {z} from "zod";
 import {openai} from "@ai-sdk/openai";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 const model = aiModel({
   model: openai("gpt-5.6-luna"),

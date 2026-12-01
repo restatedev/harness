@@ -11,7 +11,7 @@ import {
   type ModelRequest,
   type ModelResponse,
   type ToolResult,
-} from "@restatedev/agentlib";
+} from "@restatedev/harness";
 import {testContext} from "./helpers.js";
 
 export const PREAMBLE = "[Forked sub-agent]";

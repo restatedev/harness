@@ -11,10 +11,10 @@ import {
   type Message,
   type Model,
   type ModelResponse,
-} from "@restatedev/agentlib";
+} from "@restatedev/harness";
 import {z} from "zod";
 import {history} from "../../core/src/validation.js";
-import {runHandler} from "./replay-harness.mjs";
+import {runHandler} from "./replay-runner.mjs";
 import {testContext, memoryStore} from "./helpers.js";
 const context = () => testContext("conversation");
 const pairs = (n: number): Message[] =>

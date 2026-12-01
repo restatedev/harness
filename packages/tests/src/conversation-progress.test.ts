@@ -20,7 +20,7 @@ import {
   type Model,
   type ModelResponse,
   type ToolResult,
-} from "@restatedev/agentlib";
+} from "@restatedev/harness";
 import {history} from "../../core/src/validation.js";
 import {memoryStore, testContext} from "./helpers.js";
 

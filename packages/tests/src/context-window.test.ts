@@ -16,11 +16,11 @@ import {
   type ModelRequest,
   type ModelResponse,
   type ProgressEvent,
-} from "@restatedev/agentlib";
-import {aiModel} from "@restatedev/agentlib/provider";
+} from "@restatedev/harness";
+import {aiModel} from "@restatedev/harness/provider";
 import {z} from "zod";
 import {estimateTokens} from "../../core/src/context-size.js";
-import {runHandler} from "./replay-harness.mjs";
+import {runHandler} from "./replay-runner.mjs";
 import {testContext} from "./helpers.js";
 
 const context = () => testContext("context-window");

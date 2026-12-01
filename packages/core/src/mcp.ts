@@ -97,7 +97,7 @@ export function* mcpTools<C = unknown>(options: McpOptions): restate.Operation<M
     const {session = {}, prior} = resume ?? {};
     const Constructor = session.id ? ResumedToolClient : Client;
     const client = new Constructor(
-      {name: "restate-agents", version: "0.0.1"},
+      {name: "restate-harness", version: "0.0.1"},
       {
         capabilities: {},
         cachePartition: token ? createHash("sha256").update(token).digest("hex") : "anonymous",

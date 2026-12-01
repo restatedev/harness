@@ -16,10 +16,10 @@ import {readdir, readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import * as restate from "@restatedev/restate-sdk-gen";
-import {agent, type SkillSource} from "@restatedev/agentlib";
+import {agent, type SkillSource} from "@restatedev/harness";
 import {z} from "zod";
 import {openai} from "@ai-sdk/openai";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 const model = aiModel({
   model: openai("gpt-5.6-luna"),

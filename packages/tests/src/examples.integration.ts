@@ -11,7 +11,7 @@ import {
   type ModelRequest,
   type ModelResponse,
   type ToolResult,
-} from "@restatedev/agentlib";
+} from "@restatedev/harness";
 
 const sources = [
   {
@@ -410,7 +410,7 @@ function skillsModel(request: ModelRequest): ModelResponse {
 }
 
 // Replace only the external model. Import the same service instances the app serves.
-mock.module("@restatedev/agentlib/provider", {
+mock.module("@restatedev/harness/provider", {
   namedExports: {aiModel: () => fixtureModel},
 });
 const [
@@ -430,21 +430,21 @@ const [
   {skilledWriter},
   {incidentInvestigation},
 ] = await Promise.all([
-  import("@restatedev/agentlib-examples/hello"),
-  import("@restatedev/agentlib-examples/tools"),
-  import("@restatedev/agentlib-examples/conversation"),
-  import("@restatedev/agentlib-examples/structured-output"),
-  import("@restatedev/agentlib-examples/research-report"),
-  import("@restatedev/agentlib-examples/evaluator-optimizer"),
-  import("@restatedev/agentlib-examples/racing-agents"),
-  import("@restatedev/agentlib-examples/support-session"),
-  import("@restatedev/agentlib-examples/human-approval"),
-  import("@restatedev/agentlib-examples/routing"),
-  import("@restatedev/agentlib-examples/tool-guardrail"),
-  import("@restatedev/agentlib-examples/peer-review-rpc"),
-  import("@restatedev/agentlib-examples/progress-feed"),
-  import("@restatedev/agentlib-examples/skills"),
-  import("@restatedev/agentlib-examples/forked-agents"),
+  import("@restatedev/harness-examples/hello"),
+  import("@restatedev/harness-examples/tools"),
+  import("@restatedev/harness-examples/conversation"),
+  import("@restatedev/harness-examples/structured-output"),
+  import("@restatedev/harness-examples/research-report"),
+  import("@restatedev/harness-examples/evaluator-optimizer"),
+  import("@restatedev/harness-examples/racing-agents"),
+  import("@restatedev/harness-examples/support-session"),
+  import("@restatedev/harness-examples/human-approval"),
+  import("@restatedev/harness-examples/routing"),
+  import("@restatedev/harness-examples/tool-guardrail"),
+  import("@restatedev/harness-examples/peer-review-rpc"),
+  import("@restatedev/harness-examples/progress-feed"),
+  import("@restatedev/harness-examples/skills"),
+  import("@restatedev/harness-examples/forked-agents"),
 ]);
 
 let env: RestateTestEnvironment;

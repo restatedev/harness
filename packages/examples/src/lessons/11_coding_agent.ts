@@ -1,10 +1,10 @@
 // 11: A coding agent whose tools work in a Modal sandbox for the length of one request.
 import * as restate from "@restatedev/restate-sdk-gen";
 import {ModalClient, Sandbox, SandboxFilesystemNotFoundError} from "modal";
-import {agent, asyncTool, ToolError} from "@restatedev/agentlib";
+import {agent, asyncTool, ToolError} from "@restatedev/harness";
 import {z} from "zod";
 import {openai} from "@ai-sdk/openai";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 const model = aiModel({
   model: openai("gpt-5.6-luna"),
@@ -24,7 +24,7 @@ const modal = () => (client ??= new ModalClient());
 function* connect(): restate.Operation<Sandbox> {
   const id = yield* restate.run(
     async () => {
-      const app = await modal().apps.fromName("restate-agents", {createIfMissing: true});
+      const app = await modal().apps.fromName("restate-harness", {createIfMissing: true});
       const sandbox = await modal().sandboxes.create(app, modal().images.fromRegistry("node:24"), {
         workdir: "/workspace",
         // Modal stops a forgotten sandbox, e.g. one created just before a crash.

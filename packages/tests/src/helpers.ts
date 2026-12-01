@@ -1,5 +1,5 @@
 import type {Context} from "@restatedev/restate-sdk";
-import type {ConversationStore} from "@restatedev/agentlib";
+import type {ConversationStore} from "@restatedev/harness";
 
 /** A handler context for the in-process scheduler; these tests need no Restate server. */
 export function testContext(id = "test"): Context {

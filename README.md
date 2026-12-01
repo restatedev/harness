@@ -1,6 +1,6 @@
-# Restate Agents
+# Restate Harness
 
-**TypeScript agents built for durable execution on [Restate](https://restate.dev).**
+**A TypeScript agent harness built for durable execution on [Restate](https://restate.dev).**
 Run an agent inside a service handler, alongside ordinary application code.
 Restate records its progress, so a crash, deploy, or long wait does not mean
 starting the work over.
@@ -14,7 +14,7 @@ starting the work over.
 - **Bring the tools you need.** Use async functions, Restate services, MCP,
   tool search, background work, and code mode (programmatic tool calling).
 
-[Start from the template](https://github.com/restatedev/agentlib-template) ·
+[Start from the template](https://github.com/restatedev/ai-examples/tree/main/harness/template) ·
 [Run the tutorial](#try-it) · [Explore the capabilities](#capabilities) ·
 [Browse the numbered examples](packages/examples/README.md)
 
@@ -34,19 +34,19 @@ flowchart LR
   Journal -. replay .-> Agent
 ```
 
-Install the SDK next to the Restate SDKs it builds on, or clone the
-[project template](https://github.com/restatedev/agentlib-template), then start
+Install the harness next to the Restate SDKs it builds on, or use the
+[project template](https://github.com/restatedev/ai-examples/tree/main/harness/template), then start
 with one agent and one handler:
 
 ```sh
-npm install @restatedev/agentlib @restatedev/restate-sdk @restatedev/restate-sdk-gen @ai-sdk/openai
+npm install @restatedev/harness @restatedev/restate-sdk @restatedev/restate-sdk-gen @ai-sdk/openai
 ```
 
 ```ts
 import * as restate from "@restatedev/restate-sdk-gen";
-import {agent} from "@restatedev/agentlib";
+import {agent} from "@restatedev/harness";
 import {openai} from "@ai-sdk/openai";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 const assistant = agent({model: aiModel({model: openai("gpt-5.6-luna")})});
 
@@ -94,7 +94,7 @@ TypeScript callers can use Restate's typed client instead, as the
 
 ```ts
 import {connect} from "@restatedev/restate-sdk-clients";
-import {hello} from "@restatedev/agentlib-examples/hello";
+import {hello} from "@restatedev/harness-examples/hello";
 
 const answer = await connect({url: "http://localhost:8080"})
   .client(hello)
@@ -164,100 +164,54 @@ repeat a completed model call.
 | Web search                   | Example-local `asyncTool` calling Tavily                                   | [14](packages/examples/src/lessons/14_web_search.ts)        |
 | Skills                       | `agent({skills})` with any `SkillSource`, `skills([...])`                  | [19](packages/examples/src/lessons/19_skills.ts)            |
 | Large tool results           | `agent({toolResults})`: previews, read on with `read_tool_result`          | —                                                           |
-| Long runs                    | `agent({compaction, contextWindow})`; see [Compaction](#compaction)        | [09](packages/examples/src/lessons/09_support_session.ts)   |
+| Long runs                    | `agent({compaction, contextWindow})`                                       | [09](packages/examples/src/lessons/09_support_session.ts)   |
 | Limits                       | `maxSteps`, `maxToolCalls`, `maxToolDepth`, `maxOutputChars`, `finalize`   | —                                                           |
-| Reply limit                  | `maxOutputTokens`; see [Reply limit](#reply-limit)                         | —                                                           |
+| Reply limit                  | `maxOutputTokens`                                                          | —                                                           |
 | Usage totals                 | `result.usage`, and `usageOf(error)` for a failed run                      | —                                                           |
 | Custom model adapters        | `journaledModel`                                                           | —                                                           |
 | Models                       | `aiModel`, `modelGateway` (`/provider`)                                    | [01_hello.ts](packages/examples/src/lessons/01_hello.ts)    |
 
-Subpaths are imports from `@restatedev/agentlib`, such as
-`@restatedev/agentlib/mcp`. `aiModel` accepts an OpenTelemetry `tracer`, and
+Subpaths are imports from `@restatedev/harness`, such as
+`@restatedev/harness/mcp`. `aiModel` accepts an OpenTelemetry `tracer`, and
 marks prompt-cache points for Anthropic and Bedrock unless `caching: false`.
 
 Agents run inside Restate's generator SDK.
 
-### Reply limit
-
-`maxOutputTokens` limits the tokens of each model reply. When you leave it
-unset, requests carry no limit, and each AI SDK provider picks one:
-
-| Provider                                                                                  | Limit when `maxOutputTokens` is unset                                                                                                                                                            |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@ai-sdk/anthropic`                                                                       | The model's maximum from the provider's own table, such as 128,000 for recent Claude models, or 4,096 for a model name it doesn't know. It lowers a value above a known maximum, with a warning. |
-| `@ai-sdk/openai`, `@ai-sdk/google`, `@ai-sdk/amazon-bedrock`, `@ai-sdk/openai-compatible` | The request carries no limit, so the model API's own default applies.                                                                                                                            |
-| `@ai-sdk/gateway`                                                                         | The provider forwards the request, and Vercel AI Gateway decides.                                                                                                                                |
-
-Set `maxOutputTokens` when you expect long replies. A reply cut off at the
-limit fails the run with an `AgentTerminalError`: either the reply needs a
-higher `maxOutputTokens`, or the model is looping. Before the run fails, it
-records the reply's reasoning and partial text in its history, marked
-`cutOff`, and gives each complete tool call in the reply a failed result
-without running it. Like any failed run, it saves its conversation with a note
-on the failure, and `messagesOf(error)` returns the same history. A replay of
-the invocation ends the same way. When you set `maxOutputTokens`, a reply that
-uses the whole limit counts as cut off, whatever finish reason the provider
-reports: some providers report a tool call for a reply cut off inside one, with
-its arguments closed early.
-
-### Compaction
-
-Compaction is on by default. Before each model call, the run estimates the
-tokens of the model's context. Past a threshold, it replaces the older messages
-with a summary that the agent's model writes, and keeps the newest messages
-verbatim. With a `conversation`, the run stores the summary, and the next run
-starts from it.
-
-agentlib cannot read a model's context window. Without `contextWindow`,
-compaction starts at 170,000 tokens, which suits models with a window of 200,000
-tokens or more: in a 200,000-token window, it leaves about 30,000 tokens for the
-reply. A context that does not fit the model then shrinks only after an
-overflow error that the provider reports as such (`ContextOverflowError`). Set
-`contextWindow` for a model with a smaller window, or to make the threshold
-follow a larger one. The threshold is then 90% of what the window leaves for
-input after the reply: `maxOutputTokens`, or 32,768 tokens when it is unset. For
-a 1,000,000-token window without `maxOutputTokens`, compaction starts at about
-870,000 tokens.
-
-Set `compaction.maxTokens` to choose the threshold yourself. Set
-`compaction: false` to turn compaction off: the run then drops older messages
-without a summary when the context does not fit.
-
 ## Skills for coding agents
 
-[`plugins/restate-agents`](plugins/restate-agents) teaches coding agents to
-build with this SDK. It follows the same learning order as the lessons, with
+[`plugins/restate-harness`](plugins/restate-harness) teaches coding agents to
+build with the harness. It follows the same learning order as the lessons, with
 two skills:
 
 - **`restate-gen-sdk`** covers Restate's generator SDK: services, objects,
   workflows, durable RPC, fan-out, signals, and patterns for composing small
   handlers into larger applications.
-- **`restate-agents`** covers the agent lib: tools, conversations,
+- **`restate-harness`** covers the harness: tools, conversations,
   approvals, guardrails, live controls, and multi-agent workflows.
 
 The plugin also connects the Restate docs MCP server.
 
 ```sh
 # Claude Code
-/plugin marketplace add restatedev/agentlib
-/plugin install restate-agents@restate-agents
+/plugin marketplace add restatedev/harness
+/plugin install restate-harness@restate-harness
 # Codex
-codex plugin marketplace add restatedev/agentlib
+codex plugin marketplace add restatedev/harness
 # Cursor, Copilot, Gemini CLI, and others
-npx skills add restatedev/agentlib
+npx skills add restatedev/harness
 ```
 
-In Cursor, add `https://github.com/restatedev/agentlib` as a marketplace
+In Cursor, add `https://github.com/restatedev/harness` as a marketplace
 instead. To try local changes in Claude Code, run
-`claude --plugin-dir plugins/restate-agents`.
+`claude --plugin-dir plugins/restate-harness`.
 
 ## Workspace
 
-| Package                                              | Purpose                                                              |
-| ---------------------------------------------------- | -------------------------------------------------------------------- |
-| [`@restatedev/agentlib`](packages/core)              | The agent lib, published to npm, plus the optional subpaths above    |
-| [`@restatedev/agentlib-examples`](packages/examples) | Numbered tutorials, from a first run to multi-agent workflows        |
-| [`@restatedev/agentlib-tests`](packages/tests)       | Unit, replay, and type tests, plus integration tests against Restate |
+| Package                                             | Purpose                                                              |
+| --------------------------------------------------- | -------------------------------------------------------------------- |
+| [`@restatedev/harness`](packages/core)              | The harness, published to npm, plus the optional subpaths above      |
+| [`@restatedev/harness-examples`](packages/examples) | Numbered tutorials, from a first run to multi-agent workflows        |
+| [`@restatedev/harness-tests`](packages/tests)       | Unit, replay, and type tests, plus integration tests against Restate |
 
 The [domain glossary](CONTEXT.md) defines runs, steps, sessions, conversations,
 and lifecycle controls.
@@ -278,7 +232,7 @@ push to `main`. Provider and MCP fixtures need no paid credentials.
 
 ## Release
 
-To cut a release of `@restatedev/agentlib`, bump the version, commit, and tag
+To cut a release of `@restatedev/harness`, bump the version, commit, and tag
 with one command, then push both:
 
 ```sh

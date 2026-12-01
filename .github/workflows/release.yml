@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PACKAGE: "@restatedev/agentlib"
+  PACKAGE: "@restatedev/harness"
 
 jobs:
   ci:

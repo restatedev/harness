@@ -1,5 +1,5 @@
 {
-  "name": "@restatedev/agentlib-tests",
+  "name": "@restatedev/harness-tests",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -14,8 +14,8 @@
     "@ai-sdk/anthropic": "4.0.14",
     "@ai-sdk/google": "4.0.14",
     "@ai-sdk/openai": "4.0.13",
-    "@restatedev/agentlib": "workspace:*",
-    "@restatedev/agentlib-examples": "workspace:*",
+    "@restatedev/harness": "workspace:*",
+    "@restatedev/harness-examples": "workspace:*",
     "@restatedev/restate-sdk": "^1.18.2",
     "@restatedev/restate-sdk-clients": "^1.18.2",
     "@restatedev/restate-sdk-gen": "^1.18.2",

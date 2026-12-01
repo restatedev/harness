@@ -9,9 +9,9 @@ import {
   tool,
   type ModelRequest,
   type ModelResponse,
-} from "@restatedev/agentlib";
+} from "@restatedev/harness";
 import {memoryStore} from "./helpers.js";
-import {runHandler, runNames} from "./replay-harness.mjs";
+import {runHandler, runNames} from "./replay-runner.mjs";
 
 void test("model and tool effects are reused on journal replay", {timeout: 5000}, async () => {
   const effects = {models: 0, tools: 0};

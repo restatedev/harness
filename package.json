@@ -1,10 +1,10 @@
 {
-  "name": "restate-agents-workspace",
+  "name": "restate-harness-workspace",
   "private": true,
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/restatedev/agentlib.git"
+    "url": "git+https://github.com/restatedev/harness.git"
   },
   "type": "module",
   "scripts": {
@@ -18,8 +18,8 @@
     "test": "turbo run test",
     "test:integration": "turbo run test:integration",
     "check": "pnpm build && pnpm test && pnpm test:integration",
-    "dev": "turbo run compile --filter=@restatedev/agentlib-examples^... && pnpm --filter @restatedev/agentlib-examples dev",
-    "start": "pnpm --filter @restatedev/agentlib-examples start"
+    "dev": "turbo run compile --filter=@restatedev/harness-examples^... && pnpm --filter @restatedev/harness-examples dev",
+    "start": "pnpm --filter @restatedev/harness-examples start"
   },
   "devDependencies": {
     "@types/node": "^24.13.5",

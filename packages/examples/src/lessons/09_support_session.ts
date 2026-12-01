@@ -1,9 +1,9 @@
 // 09: Keep a conversation in a keyed object and control its running turn.
 import * as restate from "@restatedev/restate-sdk-gen";
-import {agent, asyncTool, Conversation, type ApprovalRequest} from "@restatedev/agentlib";
+import {agent, asyncTool, Conversation, type ApprovalRequest} from "@restatedev/harness";
 import {z} from "zod";
 import {openai} from "@ai-sdk/openai";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 const model = aiModel({
   model: openai("gpt-5.6-luna"),

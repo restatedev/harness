@@ -7,9 +7,9 @@ export type CapturedFailure = {error: unknown};
 // A journaled step or an RPC rebuilds a failure as a plain TerminalError with its
 // message, code and metadata, never its class. The run therefore reads what an
 // error means from its metadata. Error metadata requires Restate 1.6 or later.
-const KIND = "agentlib.kind";
-const CODE = "agentlib.code";
-const USAGE = "agentlib.usage";
+const KIND = "harness.kind";
+const CODE = "harness.code";
+const USAGE = "harness.usage";
 
 /** Stops the agent run instead of reaching the model. Throw it from a tool, a hook,
  * or a handler a tool calls: every agent run it passes through fails, and so does

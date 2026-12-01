@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {TerminalError, type Context} from "@restatedev/restate-sdk";
 import * as r from "@restatedev/restate-sdk-gen";
-import {agent, searchToolsTool, type Message, type ModelResponse} from "@restatedev/agentlib";
-import {mcpTools} from "@restatedev/agentlib/mcp";
-import {runHandler} from "./replay-harness.mjs";
+import {agent, searchToolsTool, type Message, type ModelResponse} from "@restatedev/harness";
+import {mcpTools} from "@restatedev/harness/mcp";
+import {runHandler} from "./replay-runner.mjs";
 
 type Seen = {
   method: string;
