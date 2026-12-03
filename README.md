@@ -17,40 +17,28 @@ agent.
 ![Calls arrive at Restate over HTTP, from SDK clients, webhooks and schedules, and Restate routes them to four handlers: ask starts a run, and steer, approve and interrupt send signals into the running loop. Restate Harness runs the agent loop in your Restate handler: a model call, then the tool calls in its response, then the next model call, and keeps the conversation in key-value state. Each completed step adds an entry to the durable execution journal in Restate. The loop calls LLMs, APIs and sandboxes, and MCP servers, and calls other agents, workflows and your services over durable RPC.](.github/images/hero.svg)
 
 - **Durable execution.** Every model call and tool call is journaled. After a
-  crash, a run continues from its last completed step and doesn't repeat
-  completed model calls. Each step adds only around 2.5 milliseconds, so you
-  can journal the steps inside your tools too.
-- **Parallel and background tools.** Tools can be functions, MCP servers, or
-  Restate handlers and workflows. The tool calls of one model response run in
-  parallel, each with its own retries, and background tools keep running while
-  the model continues.
-- **Code mode.** The model can write one JavaScript program that combines
-  several tool calls. Each tool call in the program is journaled and recovered
-  after a crash, and goes through the same guardrails and approvals as a direct
-  call.
-- **Sessions and context management.** Each session is a Virtual Object: the
-  harness keeps its conversation in the object's state, and Restate queues the
-  session's requests per key. Compaction, previews of large tool results, tool
-  search and skills keep the context small, and
-  [flow control](https://docs.restate.dev/services/flow-control) limits how
-  many sessions run at once, for example per tenant.
-- **Steering, interrupts and approvals.** Durable signals steer a running agent
-  with new instructions or interrupt it. A tool call can wait for a person's
-  approval: while the run only waits, Restate suspends it and no process runs
-  it, and the approval resumes it. Timers and calls to other services wait the
-  same way.
-- **Durable messaging between agents, sub-agents, workflows and services.**
-  Sub-agents, forks and handoffs run inside the parent's invocation and share
-  its journal. Agents, workflows and services in other handlers are called over
-  durable RPC: Restate retries each call and records its result, so a crash on
-  either side doesn't lose the call or send it twice. Interrupts propagate
-  through to all nested agents and RPC calls.
+  crash, a run continues from its last completed step. Each step adds around
+  2.5 milliseconds.
+- **Parallel and background tools.** Tools can be functions, MCP servers or
+  Restate handlers, and each call is retried on its own. Background tools run
+  while the model continues.
+- **Code mode.** The model combines tool calls in one JavaScript program, and
+  each tool call in it is journaled.
+- **Sessions and context.** Each session is a Virtual Object that keeps its
+  conversation in state and queues its requests. Compaction, tool search and
+  skills keep the context small.
+- **Steering, interrupts and approvals.** Durable signals steer or interrupt a
+  running agent. Restate suspends a run that only waits for an approval, a
+  timer or another service.
+- **Durable messaging between agents.** Sub-agents, forks and handoffs share
+  the parent's journal, and other agents, workflows and services are called
+  over durable RPC. Interrupting the parent stops all of them.
 - **Easy to adapt.** The harness is small because it builds on Restate's
   [durable coroutines](https://docs.restate.dev/develop/ts/concurrent-tasks#durable-coroutines),
-  signals and state. Change it, or reuse its patterns in your own agent loop.
-- **Observability.** The Restate UI shows the journal of every run, and lets
-  you [cancel, pause, resume or restart](https://docs.restate.dev/services/invocation/managing-invocations)
-  a run.
+  signals and state. Change it, or reuse its patterns in your custom harness.
+- **Observability.** The Restate UI shows each run's journal and lets you
+  [cancel, pause, resume or restart](https://docs.restate.dev/services/invocation/managing-invocations)
+  it.
 
 Use it for agents that run longer than a request, wait for people or events, or
 run alongside many others: coding agents, research agents, software factories,
@@ -181,33 +169,34 @@ first request returns the agent's reply. The Restate UI at
 
 ## What's included
 
-| Capability                                                                       | What you can do                                                                                   | API                                                                                         |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [Tools](packages/examples/src/lessons/02_tools.ts)                               | Call APIs and Restate operations from tools. Restate journals each result.                        | `asyncTool`, `tool`                                                                         |
-| [Conversations](packages/examples/src/lessons/03_conversation.ts)                | Keep history between requests in object state, or pass the messages yourself.                     | `run(input, {conversation})`, `run(input, {messages})`                                      |
-| [Saved progress](packages/examples/src/lessons/09_support_session.ts)            | Read a running agent's messages from a shared handler, and keep the history of a failed run.      | `{conversation}` saves as the run goes; `messagesOf(error)`                                 |
-| [Typed output](packages/examples/src/lessons/04_structured_output.ts)            | Validate the final answer against a schema.                                                       | `agent({output})`                                                                           |
-| [Human approval](packages/examples/src/lessons/06_human_approval.ts)             | Hold a tool call until a person approves it, minutes or weeks later.                              | `needsApproval`, `onApproval`, `humanApprovalTool`                                          |
-| [Steering and interruption](packages/examples/src/lessons/09_support_session.ts) | Add a message to a running agent, or stop it with a summary of what it completed.                 | `run(input, {steeringSignal, interruptSignal})` or `{controls}`                             |
-| [Guardrails](packages/examples/src/lessons/13_tool_guardrail.ts)                 | Check a run's input, model requests, tool calls and answer in code, and reject or rewrite them.   | `beforeRun`, `beforeStep`, `beforeTool`, `afterTool`, `afterRun`, `before`                  |
-| [Progress events](packages/examples/src/lessons/16_progress_feed.ts)             | Follow an agent's steps and tool calls while it works.                                            | `run(input, {onProgress})`, `context.progress`                                              |
-| Streamed model text                                                              | Stream model output to a client. Chunks are not journaled.                                        | `aiModel({onChunk})` (`/provider`)                                                          |
-| [Restate services as tools](packages/examples/src/lessons/10_service_tool.ts)    | Offer handlers of your Restate services as tools, each call with its own journal and retries.     | `serviceTool`, `handlerTool`, `restateTools` (`/discovery`)                                 |
-| Sub-agents                                                                       | Delegate a task to another agent as one tool call.                                                | `agentTool`                                                                                 |
-| [Forks](packages/examples/src/lessons/20_forked_agents.ts)                       | Start copies of the running agent for side tasks, with the conversation so far.                   | `forkAgentTool`                                                                             |
-| Handoffs                                                                         | Transfer the run to a specialist agent, with its history.                                         | `handoff`                                                                                   |
-| Background tools                                                                 | Run sleeps and slow operations while the model keeps working, and cancel them.                    | `background: true`, `sleepTool`, `cancelOperationTool`                                      |
-| Code mode                                                                        | Let the model write one JavaScript program that combines tool calls. On by default.               | `agent({codeMode})`, in QuickJS; `programTool` (`/program`)                                 |
-| Tool search                                                                      | Keep a large tool catalog out of every request; the model loads schemas it needs. On by default.  | `deferred: true`; `agent({toolSearch})`                                                     |
-| [MCP](packages/examples/src/lessons/17_mcp_tools.ts)                             | Use tools from MCP servers.                                                                       | `mcpTools` (`/mcp`), passed as `run(input, {tools})`                                        |
-| [Skills](packages/examples/src/lessons/19_skills.ts)                             | Load task-specific instructions when a task needs them.                                           | `agent({skills})` with any `SkillSource`, `skills([...])`                                   |
-| [AG-UI clients](packages/examples/src/lessons/18_ag_ui.ts)                       | Serve AG-UI frontends such as CopilotKit, including approvals and client-run tools.               | `onProgress`, `onApproval` and client-run tools as AG-UI events                             |
-| [Web search](packages/examples/src/lessons/14_web_search.ts)                     | Answer with public sources through an example tool that calls Tavily.                             | Example-local `asyncTool`                                                                   |
-| Large tool results                                                               | Show the model a preview of a large result; the model reads the rest when it needs it.            | `agent({toolResults})`, `read_tool_result`                                                  |
-| [Long runs](packages/examples/src/lessons/09_support_session.ts)                 | Summarize older messages when the context grows. On by default.                                   | `agent({compaction, contextWindow})`                                                        |
-| Limits                                                                           | Bound steps, tool calls, nesting depth and answer length, and summarize a run that a limit stops. | `maxSteps`, `maxToolCalls`, `maxToolDepth`, `maxOutputChars`, `maxOutputTokens`, `finalize` |
-| Usage totals                                                                     | Read token usage, including for a failed run.                                                     | `result.usage`, `usageOf(error)`                                                            |
-| [Models](packages/examples/src/lessons/01_hello.ts)                              | Use any AI SDK model, route model calls through a Restate handler, or write your own adapter.     | `aiModel`, `modelGateway` (`/provider`), `journaledModel`                                   |
+| Capability                                                                       | What you can do                                                                                                                                                                 | API                                                                                         |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [Tools](packages/examples/src/lessons/02_tools.ts)                               | Call APIs and Restate operations from tools. The calls of one model response run in parallel, and Restate journals and retries each one.                                        | `asyncTool`, `tool`                                                                         |
+| [Conversations](packages/examples/src/lessons/03_conversation.ts)                | Keep history between requests in object state, or pass the messages yourself.                                                                                                   | `run(input, {conversation})`, `run(input, {messages})`                                      |
+| [Saved progress](packages/examples/src/lessons/09_support_session.ts)            | Read a running agent's messages from a shared handler, and keep the history of a failed run.                                                                                    | `{conversation}` saves as the run goes; `messagesOf(error)`                                 |
+| [Typed output](packages/examples/src/lessons/04_structured_output.ts)            | Validate the final answer against a schema.                                                                                                                                     | `agent({output})`                                                                           |
+| [Human approval](packages/examples/src/lessons/06_human_approval.ts)             | Hold a tool call until a person approves it, minutes or weeks later. While the run only waits, no process runs it.                                                              | `needsApproval`, `onApproval`, `humanApprovalTool`                                          |
+| [Steering and interruption](packages/examples/src/lessons/09_support_session.ts) | Add a message to a running agent, or stop it with a summary of what it completed. An interrupt also stops sub-agents and forks, and cancels calls to other handlers.            | `run(input, {steeringSignal, interruptSignal})` or `{controls}`                             |
+| [Guardrails](packages/examples/src/lessons/13_tool_guardrail.ts)                 | Check a run's input, model requests, tool calls and answer in code, and reject or rewrite them.                                                                                 | `beforeRun`, `beforeStep`, `beforeTool`, `afterTool`, `afterRun`, `before`                  |
+| [Progress events](packages/examples/src/lessons/16_progress_feed.ts)             | Follow an agent's steps and tool calls while it works.                                                                                                                          | `run(input, {onProgress})`, `context.progress`                                              |
+| Streamed model text                                                              | Stream model output to a client. Chunks are not journaled.                                                                                                                      | `aiModel({onChunk})` (`/provider`)                                                          |
+| [Restate services as tools](packages/examples/src/lessons/10_service_tool.ts)    | Call other agents, workflows and services over durable RPC. Restate records each call and its result, so a crash on either side doesn't lose the call or send it twice.         | `serviceTool`, `handlerTool`, `restateTools` (`/discovery`)                                 |
+| Sub-agents                                                                       | Delegate a task to another agent as one tool call. The sub-agent runs in the same invocation and shares its journal.                                                            | `agentTool`                                                                                 |
+| [Forks](packages/examples/src/lessons/20_forked_agents.ts)                       | Start copies of the running agent for side tasks, with the conversation so far.                                                                                                 | `forkAgentTool`                                                                             |
+| Handoffs                                                                         | Transfer the run to a specialist agent, with its history.                                                                                                                       | `handoff`                                                                                   |
+| Background tools                                                                 | Run sleeps and slow operations while the model keeps working, and cancel them.                                                                                                  | `background: true`, `sleepTool`, `cancelOperationTool`                                      |
+| Code mode                                                                        | Let the model write one JavaScript program that combines tool calls. Each call in it is journaled and passes the same guardrails and approvals as a direct call. On by default. | `agent({codeMode})`, in QuickJS; `programTool` (`/program`)                                 |
+| Tool search                                                                      | Keep a large tool catalog out of every request; the model loads schemas it needs. On by default.                                                                                | `deferred: true`; `agent({toolSearch})`                                                     |
+| [MCP](packages/examples/src/lessons/17_mcp_tools.ts)                             | Use tools from MCP servers.                                                                                                                                                     | `mcpTools` (`/mcp`), passed as `run(input, {tools})`                                        |
+| [Skills](packages/examples/src/lessons/19_skills.ts)                             | Load task-specific instructions when a task needs them.                                                                                                                         | `agent({skills})` with any `SkillSource`, `skills([...])`                                   |
+| [AG-UI clients](packages/examples/src/lessons/18_ag_ui.ts)                       | Serve AG-UI frontends such as CopilotKit, including approvals and client-run tools.                                                                                             | `onProgress`, `onApproval` and client-run tools as AG-UI events                             |
+| [Web search](packages/examples/src/lessons/14_web_search.ts)                     | Answer with public sources through an example tool that calls Tavily.                                                                                                           | Example-local `asyncTool`                                                                   |
+| Large tool results                                                               | Show the model a preview of a large result; the model reads the rest when it needs it.                                                                                          | `agent({toolResults})`, `read_tool_result`                                                  |
+| [Long runs](packages/examples/src/lessons/09_support_session.ts)                 | Summarize older messages when the context grows. On by default.                                                                                                                 | `agent({compaction, contextWindow})`                                                        |
+| Limits                                                                           | Bound steps, tool calls, nesting depth and answer length, and summarize a run that a limit stops.                                                                               | `maxSteps`, `maxToolCalls`, `maxToolDepth`, `maxOutputChars`, `maxOutputTokens`, `finalize` |
+| [Flow control](https://docs.restate.dev/services/flow-control)                   | Limit how many sessions run at once, for example per tenant.                                                                                                                    | Restate scopes and limit keys                                                               |
+| Usage totals                                                                     | Read token usage, including for a failed run.                                                                                                                                   | `result.usage`, `usageOf(error)`                                                            |
+| [Models](packages/examples/src/lessons/01_hello.ts)                              | Use any AI SDK model, route model calls through a Restate handler, or write your own adapter.                                                                                   | `aiModel`, `modelGateway` (`/provider`), `journaledModel`                                   |
 
 Subpaths are imports from `@restatedev/harness`, such as
 `@restatedev/harness/mcp`. `aiModel` accepts an OpenTelemetry `tracer`, and
