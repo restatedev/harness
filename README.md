@@ -17,22 +17,20 @@ agent.
 ![Calls arrive at Restate over HTTP, from SDK clients, webhooks and schedules, and Restate routes them to four handlers: ask starts a run, and steer, approve and interrupt send signals into the running loop. Restate Harness runs the agent loop in your Restate handler: a model call, then the tool calls in its response, then the next model call, and keeps the conversation in key-value state. Each completed step adds an entry to the durable execution journal in Restate. The loop calls LLMs, APIs and sandboxes, and MCP servers, and calls other agents, workflows and your services over durable RPC.](.github/images/hero.svg)
 
 - **Durable execution.** Every model call and tool call is journaled. After a
-  crash, a run continues from its last completed step. Each step adds around
-  2.5 milliseconds.
-- **Parallel and background tools.** Tools can be functions, MCP servers or
-  Restate handlers, and each call is retried on its own. Background tools run
-  while the model continues.
-- **Code mode.** The model combines tool calls in one JavaScript program, and
-  each tool call in it is journaled.
+  crash, a run continues from its last completed step.
+- **Fine-grained recovery.** Tools and guardrails can journal each step they
+  take, and parallel tool calls recover per branch: Restate retries only the
+  step that failed.
+- **Durable code mode.** The model combines tool calls in one JavaScript
+  program, and each tool call in it is journaled.
 - **Sessions and context.** Each session is a Virtual Object that keeps its
   conversation in state and queues its requests. Compaction, tool search and
   skills keep the context small.
 - **Steering, interrupts and approvals.** Durable signals steer or interrupt a
   running agent. Restate suspends a run that only waits for an approval, a
   timer or another service.
-- **Durable messaging between agents.** Sub-agents, forks and handoffs share
-  the parent's journal, and other agents, workflows and services are called
-  over durable RPC. Interrupting the parent stops all of them.
+- **Durable messaging.** Sub-agents, workflows and services can be called
+  over durable RPC. Interrupting the parent cancels all of them.
 - **Easy to adapt.** The harness is small because it builds on Restate's
   [durable coroutines](https://docs.restate.dev/develop/ts/concurrent-tasks#durable-coroutines),
   signals and state. Change it, or reuse its patterns in your custom harness.
@@ -171,7 +169,7 @@ first request returns the agent's reply. The Restate UI at
 
 | Capability                                                                       | What you can do                                                                                                                                                                 | API                                                                                         |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [Tools](packages/examples/src/lessons/02_tools.ts)                               | Call APIs and Restate operations from tools. The calls of one model response run in parallel, and Restate journals and retries each one.                                        | `asyncTool`, `tool`                                                                         |
+| [Tools](packages/examples/src/lessons/02_tools.ts)                               | Call APIs and Restate operations from tools. `asyncTool` journals one async function as one step, and `tool` journals each Restate operation it runs.                           | `asyncTool`, `tool`                                                                         |
 | [Conversations](packages/examples/src/lessons/03_conversation.ts)                | Keep history between requests in object state, or pass the messages yourself.                                                                                                   | `run(input, {conversation})`, `run(input, {messages})`                                      |
 | [Saved progress](packages/examples/src/lessons/09_support_session.ts)            | Read a running agent's messages from a shared handler, and keep the history of a failed run.                                                                                    | `{conversation}` saves as the run goes; `messagesOf(error)`                                 |
 | [Typed output](packages/examples/src/lessons/04_structured_output.ts)            | Validate the final answer against a schema.                                                                                                                                     | `agent({output})`                                                                           |
