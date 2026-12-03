@@ -31,9 +31,9 @@ agent.
   timer or another service.
 - **Durable messaging.** Sub-agents, workflows and services can be called
   over durable RPC. Interrupting the parent cancels all of them.
-- **Easy to adapt.** The harness is small because it builds on Restate's
+- **Build your custom harness.** The harness is small because it builds on Restate's
   [durable coroutines](https://docs.restate.dev/develop/ts/concurrent-tasks#durable-coroutines),
-  signals and state. Change it, or reuse its patterns in your custom harness.
+  signals and state. Adapt it, or reuse its patterns in your custom harness.
 - **Observability.** The Restate UI shows each run's journal and lets you
   [cancel, pause, resume or restart](https://docs.restate.dev/services/invocation/managing-invocations)
   it.
