@@ -9,7 +9,7 @@ deploy, or long wait does not mean starting the work over.
 npm install @restatedev/harness @restatedev/restate-sdk @restatedev/restate-sdk-gen @ai-sdk/openai
 ```
 
-Or start from the [project template](https://github.com/restatedev/ai-examples/tree/main/harness/template),
+Or start from the [project template](https://github.com/restatedev/ai-examples/tree/main/restate-harness/template),
 a ready-to-run Restate service with one agent.
 
 ```ts
