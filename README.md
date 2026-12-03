@@ -39,8 +39,7 @@ agent.
 Use it for agents that run longer than a request, wait for people or events, or
 run alongside many others: coding agents, research agents, software factories,
 agent platforms, chat assistants, and always-on agents that wake up on
-schedules and webhooks. The harness is based on how teams such as
-[Replit](https://restate.dev/use-cases/replit) build agents on Restate.
+schedules and webhooks.
 
 ## Get started
 
