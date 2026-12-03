@@ -14,7 +14,7 @@ handlers. Restate journals every step of the agent loop, so a crash or a deploy
 doesn't lose work. It also runs the sessions, queues and workflows around the
 agent.
 
-![Calls arrive at Restate over HTTP, from SDK clients, webhooks and schedules, and Restate routes them to four handlers: ask starts a run, and steer, approve and interrupt send signals into the running loop. Restate Harness runs the agent loop in your Restate handler: a model call, then the tool calls in its response, then the next model call. Each completed step adds an entry to the journal in Restate. The loop calls LLMs, APIs and sandboxes, and MCP servers, and calls other agents, workflows and your services over durable RPC.](.github/images/hero.svg)
+![Calls arrive at Restate over HTTP, from SDK clients, webhooks and schedules, and Restate routes them to four handlers: ask starts a run, and steer, approve and interrupt send signals into the running loop. Restate Harness runs the agent loop in your Restate handler: a model call, then the tool calls in its response, then the next model call, and keeps the conversation in key-value state. Each completed step adds an entry to the durable execution journal in Restate. The loop calls LLMs, APIs and sandboxes, and MCP servers, and calls other agents, workflows and your services over durable RPC.](.github/images/hero.svg)
 
 - **Durable execution.** Every model call and tool call is journaled. After a
   crash, a run continues from its last completed step and doesn't repeat
