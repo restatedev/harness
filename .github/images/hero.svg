@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="316" viewBox="0 0 960 316" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="244" viewBox="0 0 960 244" role="img" aria-labelledby="title desc">
 <title id="title">Restate Harness at a glance</title>
-<desc id="desc">Callers reach the agent through Restate over HTTP, an SDK client or a webhook. The Agent is a Virtual Object with three entry points: ask, whose calls wait in a per-key queue in Restate, and steer and approve, which send signals into the running loop. Inside the Agent, the conversation lives in key-value state, split into message keys, and Restate Harness runs the agent loop between model calls and tool calls. Each completed step adds an entry to the journal in Restate, and the harness saves new messages to the conversation. The loop calls LLMs, sandboxes and MCP servers, and other Restate services such as workflows, sub-agents and gateways over durable RPC.</desc>
+<desc id="desc">Calls arrive at Restate over HTTP, from SDK clients, webhooks and schedules, and Restate routes them to four handlers: ask starts a run, and steer, approve and interrupt send signals into the running loop. Restate Harness runs the agent loop in your Restate handler: a model call, then the tool calls in its response, then the next model call. Each completed step adds an entry to the journal in Restate. The loop calls LLMs, APIs and sandboxes, and MCP servers, and calls other agents, workflows and your services over durable RPC.</desc>
 <style>
 :root{--bg:#ffffff;--ink:#0b1230;--muted:#5b6478;--line:#cfd6e2;--box:#f5f8fc;--edge:#d3dae6;--accent:#3258ff;--accent-bg:#eef2ff;--ok:#168767}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#30363d;--box:#161b22;--edge:#3d444d;--accent:#7b93ff;--accent-bg:#161d3d;--ok:#3fb950}}
@@ -44,114 +44,88 @@ text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Ari
 @keyframes j4{0%,51.67%{opacity:0}53.75%,88.33%{opacity:1}93.33%,100%{opacity:0}}
 .j5{animation:j5 12.0s infinite}
 @keyframes j5{0%,66.67%{opacity:0}68.75%,88.33%{opacity:1}93.33%,100%{opacity:0}}
-.j6{animation:j6 12.0s infinite}
-@keyframes j6{0%,70.00%{opacity:0}72.08%,88.33%{opacity:1}93.33%,100%{opacity:0}}
-.newkey{animation:newkey 12.0s infinite}
-@keyframes newkey{0%,70.00%{opacity:0}72.50%,88.33%{opacity:1}93.33%,100%{opacity:0}}
 .on-model{animation:on-model 12.0s infinite}
 @keyframes on-model{0%{opacity:0}0.08%{opacity:0}0.00%,6.67%{opacity:1}8.33%{opacity:0}30.42%{opacity:0}31.67%,36.67%{opacity:1}38.33%{opacity:0}60.42%{opacity:0}61.67%,66.67%{opacity:1}68.33%{opacity:0}100%{opacity:0}}
 .on-tools{animation:on-tools 12.0s infinite}
 @keyframes on-tools{0%{opacity:0}15.42%{opacity:0}16.67%,21.67%{opacity:1}23.33%{opacity:0}45.42%{opacity:0}46.67%,51.67%{opacity:1}53.33%{opacity:0}100%{opacity:0}}
 .pulse{animation:pulse 12.0s infinite}
 @keyframes pulse{0%,66.67%{opacity:1}69.17%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.j0,.j1,.j2,.j3,.j4,.j5,.j6,.newkey{animation:none!important;opacity:1}.on-model,.on-tools,.pulse{display:none}}</style>
+@media (prefers-reduced-motion:reduce){.j0,.j1,.j2,.j3,.j4,.j5{animation:none!important;opacity:1}.on-model,.on-tools,.pulse{display:none}}</style>
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="head-ok" d="M0,1 L9,5 L0,9 z"/></marker>
   <marker id="arrow-sig" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="head-accent" d="M0,1 L9,5 L0,9 z"/></marker>
   <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="head-muted" d="M0,1 L9,5 L0,9 z"/></marker>
 </defs>
-<rect class="pill" x="16" y="145" width="92" height="26" rx="13"/>
-<text class="small" x="62" y="162.5" text-anchor="middle">HTTP</text>
-<path class="flow" d="M108,158 C120,158 118,192 131,192"/>
-<rect class="pill" x="16" y="179" width="92" height="26" rx="13"/>
-<text class="small" x="62" y="196.5" text-anchor="middle">SDK client</text>
-<path class="flow" d="M108,192 C120,192 118,192 131,192"/>
-<rect class="pill" x="16" y="213" width="92" height="26" rx="13"/>
-<text class="small" x="62" y="230.5" text-anchor="middle">webhook</text>
-<path class="flow" d="M108,226 C120,226 118,192 131,192"/>
-<rect class="restate" x="136" y="20" width="182" height="280" rx="10"/>
-<text class="lane accent" x="152" y="44">Restate</text>
-<text class="note" x="152" y="261">journal</text>
-<rect class="slot" x="152.0" y="270" width="11" height="11" rx="2.5"/>
-<rect class="slot" x="167.5" y="270" width="11" height="11" rx="2.5"/>
-<rect class="slot" x="183.0" y="270" width="11" height="11" rx="2.5"/>
-<rect class="slot" x="198.5" y="270" width="11" height="11" rx="2.5"/>
-<rect class="slot" x="214.0" y="270" width="11" height="11" rx="2.5"/>
-<rect class="slot" x="229.5" y="270" width="11" height="11" rx="2.5"/>
-<rect class="slot" x="245.0" y="270" width="11" height="11" rx="2.5"/>
-<rect class="slot" x="260.5" y="270" width="11" height="11" rx="2.5"/>
-<rect class="slot" x="276.0" y="270" width="11" height="11" rx="2.5"/>
-<rect class="slot" x="291.5" y="270" width="11" height="11" rx="2.5"/>
-<rect class="entry j0" x="152.0" y="270" width="11" height="11" rx="2.5"/>
-<rect class="entry j1" x="167.5" y="270" width="11" height="11" rx="2.5"/>
-<rect class="entry j2" x="183.0" y="270" width="11" height="11" rx="2.5"/>
-<rect class="entry j3" x="198.5" y="270" width="11" height="11" rx="2.5"/>
-<rect class="entry j4" x="214.0" y="270" width="11" height="11" rx="2.5"/>
-<rect class="entry j5" x="229.5" y="270" width="11" height="11" rx="2.5"/>
-<rect class="entry j6" x="245.0" y="270" width="11" height="11" rx="2.5"/>
-<path class="flow" d="M141,192 C196,192 200,158 256,158" marker-end="url(#arrow-muted)"/>
-<text class="note small" x="285" y="142" text-anchor="middle">queue</text>
-<rect class="box" x="260" y="149" width="13" height="18" rx="3"/>
-<rect class="box" x="277" y="149" width="13" height="18" rx="3"/>
-<rect class="box" x="294" y="149" width="13" height="18" rx="3"/>
-<path class="flow" d="M311,158 H320" marker-end="url(#arrow-muted)"/>
-<path class="flow" d="M141,192 C216,192 226,192 320,192" marker-end="url(#arrow-muted)"/>
-<path class="flow" d="M141,192 C216,192 226,226 320,226" marker-end="url(#arrow-muted)"/>
-<circle class="ingress" cx="136" cy="192" r="5"/>
-<rect class="obj" x="355" y="20" width="373" height="280" rx="10"/>
-<text class="name" x="391" y="46">Agent</text>
-<rect class="tag" x="443" y="32" width="104" height="20" rx="10"/>
-<text class="note small" x="495" y="46" text-anchor="middle">Virtual Object</text>
-<path class="icon" d="M391,72 V92 A12,4 0 0 0 415,92 V72"/>
-<ellipse class="icon" cx="403" cy="72" rx="12" ry="4"/>
-<path class="icon-line" d="M391,81 A12,4 0 0 0 415,81"/>
-<line class="icon-line" x1="403" y1="76" x2="403" y2="96"/>
-<text class="label" x="425" y="82">conversation</text>
-<text class="note" x="425" y="99">KV state</text>
-<text class="note small" x="546" y="72">messages</text>
-<rect class="box" x="546" y="80" width="40" height="22" rx="4"/>
-<text class="mono tiny" x="566" y="95" text-anchor="middle">0–7</text>
-<rect class="box" x="590" y="80" width="40" height="22" rx="4"/>
-<text class="mono tiny" x="610" y="95" text-anchor="middle">8–15</text>
-<rect class="box" x="634" y="80" width="40" height="22" rx="4"/>
-<text class="mono tiny" x="654" y="95" text-anchor="middle">16–23</text>
-<rect class="ghost newkey" x="678" y="80" width="40" height="22" rx="4"/>
-<text class="mono tiny accent newkey" x="698" y="95" text-anchor="middle">24–31</text>
-<rect class="harness" x="418" y="124" width="294" height="162" rx="10"/>
-<text class="lane accent" x="434" y="148">Restate Harness</text>
-<text class="note small" x="434" y="165">the agent loop</text>
-<path class="flow" d="M698,124 V104" marker-end="url(#arrow-muted)"/>
-<text class="note small" x="690" y="118" text-anchor="end">saves</text>
-<path class="journaled" d="M418,275.5 H307.5" marker-end="url(#arrow)"/>
-<rect class="port" x="322" y="147" width="66" height="22" rx="5"/>
-<text class="mono" x="355.0" y="162.5" text-anchor="middle">ask</text>
-<rect class="port" x="322" y="181" width="66" height="22" rx="5"/>
-<text class="mono" x="355.0" y="196.5" text-anchor="middle">steer</text>
-<rect class="port" x="322" y="215" width="66" height="22" rx="5"/>
-<text class="mono" x="355.0" y="230.5" text-anchor="middle">approve</text>
-<path class="flow" d="M388,158 H416" marker-end="url(#arrow-muted)"/>
-<path class="signal" d="M388,192 H416" marker-end="url(#arrow-sig)"/>
-<path class="signal" d="M388,226 H416" marker-end="url(#arrow-sig)"/>
-<path class="loop" d="M530,210 C564,172 574,172 608,210" marker-end="url(#arrow-muted)"/>
-<path class="loop" d="M608,222 C574,260 564,260 530,222" marker-end="url(#arrow-muted)"/>
-<rect class="box" x="446" y="200" width="84" height="32" rx="6"/>
-<rect class="active on-model" x="446" y="200" width="84" height="32" rx="6"/>
-<text class="label small" x="488.0" y="221" text-anchor="middle">model call</text>
-<rect class="box" x="608" y="200" width="84" height="32" rx="6"/>
-<rect class="active on-tools" x="608" y="200" width="84" height="32" rx="6"/>
-<text class="label small" x="650.0" y="221" text-anchor="middle">tool calls</text>
-<circle class="pulse dot" r="5"><animateMotion dur="12.0s" repeatCount="indefinite" calcMode="linear" path="M530,210 C564,172 574,172 608,210 L608,222 C574,260 564,260 530,222 Z" keyTimes="0.0000;0.0667;0.1667;0.2167;0.3167;0.3667;0.3667;0.4667;0.5167;0.6167;1.0000" keyPoints="0;0;0.5;0.5;1;1;0;0.5;0.5;1;1"/></circle>
-<rect class="box" x="762" y="34" width="182" height="86" rx="6"/>
-<text class="label" x="776" y="56">LLM</text>
-<text class="label" x="776" y="82">Sandboxes</text>
-<text class="label" x="776" y="108">MCP servers</text>
-<rect class="box" x="762" y="150" width="182" height="114" rx="6"/>
-<text class="label" x="776" y="170">other Restate services</text>
-<line class="divider" x1="772" y1="178" x2="934" y2="178"/>
-<text class="note" x="776" y="198">workflows</text>
-<text class="note" x="776" y="224">sub-agents</text>
-<text class="note" x="776" y="250">gateways</text>
-<path class="flow" d="M712,216 C738,216 734,77.0 760,77.0" marker-end="url(#arrow-muted)"/>
-<path class="flow" d="M712,216 C738,216 734,207.0 760,207.0" marker-end="url(#arrow-muted)"/>
-<text class="note small" x="853" y="288" text-anchor="middle">over durable RPC</text>
+<rect class="pill" x="16" y="54.0" width="96" height="24" rx="12"/>
+<text class="small" x="64" y="70.5" text-anchor="middle">HTTP</text>
+<path class="flow" d="M112,66.0 C126,66.0 124,117.0 135,117.0"/>
+<rect class="pill" x="16" y="88.0" width="96" height="24" rx="12"/>
+<text class="small" x="64" y="104.5" text-anchor="middle">SDK client</text>
+<path class="flow" d="M112,100.0 C126,100.0 124,117.0 135,117.0"/>
+<rect class="pill" x="16" y="122.0" width="96" height="24" rx="12"/>
+<text class="small" x="64" y="138.5" text-anchor="middle">webhook</text>
+<path class="flow" d="M112,134.0 C126,134.0 124,117.0 135,117.0"/>
+<rect class="pill" x="16" y="156.0" width="96" height="24" rx="12"/>
+<text class="small" x="64" y="172.5" text-anchor="middle">schedule</text>
+<path class="flow" d="M112,168.0 C126,168.0 124,117.0 135,117.0"/>
+<rect class="restate" x="140" y="16" width="190" height="212" rx="10"/>
+<text class="lane accent" x="156" y="40">Restate</text>
+<text class="note" x="156" y="189">journal</text>
+<rect class="slot" x="156.0" y="198" width="11" height="11" rx="2.5"/>
+<rect class="slot" x="171.5" y="198" width="11" height="11" rx="2.5"/>
+<rect class="slot" x="187.0" y="198" width="11" height="11" rx="2.5"/>
+<rect class="slot" x="202.5" y="198" width="11" height="11" rx="2.5"/>
+<rect class="slot" x="218.0" y="198" width="11" height="11" rx="2.5"/>
+<rect class="slot" x="233.5" y="198" width="11" height="11" rx="2.5"/>
+<rect class="slot" x="249.0" y="198" width="11" height="11" rx="2.5"/>
+<rect class="slot" x="264.5" y="198" width="11" height="11" rx="2.5"/>
+<rect class="slot" x="280.0" y="198" width="11" height="11" rx="2.5"/>
+<rect class="entry j0" x="156.0" y="198" width="11" height="11" rx="2.5"/>
+<rect class="entry j1" x="171.5" y="198" width="11" height="11" rx="2.5"/>
+<rect class="entry j2" x="187.0" y="198" width="11" height="11" rx="2.5"/>
+<rect class="entry j3" x="202.5" y="198" width="11" height="11" rx="2.5"/>
+<rect class="entry j4" x="218.0" y="198" width="11" height="11" rx="2.5"/>
+<rect class="entry j5" x="233.5" y="198" width="11" height="11" rx="2.5"/>
+<path class="flow" d="M145,117.0 C210,117.0 220,72 286,72" marker-end="url(#arrow-muted)"/>
+<path class="flow" d="M145,117.0 C210,117.0 220,102 286,102" marker-end="url(#arrow-muted)"/>
+<path class="flow" d="M145,117.0 C210,117.0 220,132 286,132" marker-end="url(#arrow-muted)"/>
+<path class="flow" d="M145,117.0 C210,117.0 220,162 286,162" marker-end="url(#arrow-muted)"/>
+<circle class="ingress" cx="140" cy="117.0" r="5"/>
+<rect class="harness" x="410" y="32" width="298" height="182" rx="10"/>
+<text class="lane accent" x="426" y="56">Restate Harness</text>
+<text class="note small" x="426" y="73">the agent loop, in your Restate handler</text>
+<path class="journaled" d="M410,203.5 H296.0" marker-end="url(#arrow)"/>
+<rect class="port" x="288" y="61" width="84" height="22" rx="5"/>
+<text class="mono" x="330.0" y="76.5" text-anchor="middle">ask</text>
+<path class="flow" d="M372,72 H408" marker-end="url(#arrow-muted)"/>
+<rect class="port" x="288" y="91" width="84" height="22" rx="5"/>
+<text class="mono" x="330.0" y="106.5" text-anchor="middle">steer</text>
+<path class="signal" d="M372,102 H408" marker-end="url(#arrow-sig)"/>
+<rect class="port" x="288" y="121" width="84" height="22" rx="5"/>
+<text class="mono" x="330.0" y="136.5" text-anchor="middle">approve</text>
+<path class="signal" d="M372,132 H408" marker-end="url(#arrow-sig)"/>
+<rect class="port" x="288" y="151" width="84" height="22" rx="5"/>
+<text class="mono" x="330.0" y="166.5" text-anchor="middle">interrupt</text>
+<path class="signal" d="M372,162 H408" marker-end="url(#arrow-sig)"/>
+<path class="loop" d="M528,126 C558,92 562,92 592,126" marker-end="url(#arrow-muted)"/>
+<path class="loop" d="M592,138 C562,172 558,172 528,138" marker-end="url(#arrow-muted)"/>
+<rect class="box" x="436" y="116" width="92" height="32" rx="6"/>
+<rect class="active on-model" x="436" y="116" width="92" height="32" rx="6"/>
+<text class="label small" x="482.0" y="137" text-anchor="middle">model call</text>
+<rect class="box" x="592" y="116" width="92" height="32" rx="6"/>
+<rect class="active on-tools" x="592" y="116" width="92" height="32" rx="6"/>
+<text class="label small" x="638.0" y="137" text-anchor="middle">tool calls</text>
+<circle class="pulse dot" r="5"><animateMotion dur="12.0s" repeatCount="indefinite" calcMode="linear" path="M528,126 C558,92 562,92 592,126 L592,138 C562,172 558,172 528,138 Z" keyTimes="0.0000;0.0667;0.1667;0.2167;0.3167;0.3667;0.3667;0.4667;0.5167;0.6167;1.0000" keyPoints="0;0;0.5;0.5;1;1;0;0.5;0.5;1;1"/></circle>
+<rect class="box" x="746" y="18" width="198" height="90" rx="6"/>
+<text class="label" x="760" y="42">LLMs</text>
+<text class="label" x="760" y="68">APIs and sandboxes</text>
+<text class="label" x="760" y="94">MCP servers</text>
+<rect class="box" x="746" y="122" width="198" height="114" rx="6"/>
+<text class="note" x="760" y="142">over durable RPC</text>
+<line class="divider" x1="756" y1="150" x2="934" y2="150"/>
+<text class="label" x="760" y="170">other agents</text>
+<text class="label" x="760" y="196">workflows</text>
+<text class="label" x="760" y="222">your services</text>
+<path class="flow" d="M708,132 C730,132 724,63.0 744,63.0" marker-end="url(#arrow-muted)"/>
+<path class="flow" d="M708,132 C730,132 724,179.0 744,179.0" marker-end="url(#arrow-muted)"/>
 </svg>

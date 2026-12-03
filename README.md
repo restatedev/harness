@@ -14,27 +14,43 @@ handlers. Restate journals every step of the agent loop, so a crash or a deploy
 doesn't lose work. It also runs the sessions, queues and workflows around the
 agent.
 
-![Callers reach the agent through Restate over HTTP, an SDK client or a webhook. The Agent is a Virtual Object with three entry points: ask, whose calls wait in a per-key queue in Restate, and steer and approve, which send signals into the running loop. Inside the Agent, the conversation lives in key-value state, split into message keys, and Restate Harness runs the agent loop between model calls and tool calls. Each completed step adds an entry to the journal in Restate, and the harness saves new messages to the conversation. The loop calls LLMs, sandboxes and MCP servers, and other Restate services such as workflows, sub-agents and gateways over durable RPC.](.github/images/hero.svg)
+![Calls arrive at Restate over HTTP, from SDK clients, webhooks and schedules, and Restate routes them to four handlers: ask starts a run, and steer, approve and interrupt send signals into the running loop. Restate Harness runs the agent loop in your Restate handler: a model call, then the tool calls in its response, then the next model call. Each completed step adds an entry to the journal in Restate. The loop calls LLMs, APIs and sandboxes, and MCP servers, and calls other agents, workflows and your services over durable RPC.](.github/images/hero.svg)
 
-- **Durable execution.** Every model call and tool call is journaled, including
-  parallel tool calls and the tool calls of code-mode programs. After a crash,
-  a run continues from its last completed step. Each step adds only around 2.5
-  milliseconds.
-- **Steering, interrupts and approvals.** Send a running agent new
-  instructions, stop it, or make a tool call wait for a person's approval.
-- **Suspension.** While a run waits for a person, a timer or another service,
-  no process runs it.
-- **Sessions and workflows on the same runtime.** A session is a Virtual
-  Object: Restate queues its requests per key, and the harness stores its
-  conversation in the object's state. The agent calls workflows, other agents
-  and your services over durable RPC, and
+- **Durable execution.** Every model call and tool call is journaled. After a
+  crash, a run continues from its last completed step and doesn't repeat
+  completed model calls. Each step adds only around 2.5 milliseconds, so you
+  can journal the steps inside your tools too.
+- **Parallel and background tools.** Tools can be functions, MCP servers, or
+  Restate handlers and workflows. The tool calls of one model response run in
+  parallel, each with its own retries, and background tools keep running while
+  the model continues.
+- **Code mode.** The model can write one JavaScript program that combines
+  several tool calls. Each tool call in the program is journaled and recovered
+  after a crash, and goes through the same guardrails and approvals as a direct
+  call.
+- **Sessions and context management.** Each session is a Virtual Object: the
+  harness keeps its conversation in the object's state, and Restate queues the
+  session's requests per key. Compaction, previews of large tool results, tool
+  search and skills keep the context small, and
   [flow control](https://docs.restate.dev/services/flow-control) limits how
-  many run at once, for example per tenant.
+  many sessions run at once, for example per tenant.
+- **Steering, interrupts and approvals.** Durable signals steer a running agent
+  with new instructions or interrupt it. A tool call can wait for a person's
+  approval: while the run only waits, Restate suspends it and no process runs
+  it, and the approval resumes it. Timers and calls to other services wait the
+  same way.
+- **Durable messaging between agents, sub-agents, workflows and services.**
+  Sub-agents, forks and handoffs run inside the parent's invocation and share
+  its journal. Agents, workflows and services in other handlers are called over
+  durable RPC: Restate retries each call and records its result, so a crash on
+  either side doesn't lose the call or send it twice. Interrupts propagate
+  through to all nested agents and RPC calls.
 - **Easy to adapt.** The harness is small because it builds on Restate's
   [durable coroutines](https://docs.restate.dev/develop/ts/concurrent-tasks#durable-coroutines),
   signals and state. Change it, or reuse its patterns in your own agent loop.
-- **Observability.** The Restate UI shows the journal of every run, and
-  let's you cancel, pause, or restart a run, when needed.
+- **Observability.** The Restate UI shows the journal of every run, and lets
+  you [cancel, pause, resume or restart](https://docs.restate.dev/services/invocation/managing-invocations)
+  a run.
 
 Use it for agents that run longer than a request, wait for people or events, or
 run alongside many others: coding agents, research agents, software factories,
@@ -42,21 +58,6 @@ agent platforms, chat assistants, and always-on agents that wake up on
 schedules and webhooks.
 
 ## Get started
-
-- **With a coding agent:** paste the quickstart prompt below into Claude Code,
-  Codex or another coding agent. It downloads the template, installs the
-  [Restate skills](https://github.com/restatedev/skills), starts a local
-  Restate Server and runs a weather agent.
-- **By hand:** start from the
-  [template](https://github.com/restatedev/ai-examples/tree/main/restate-harness/template),
-  or follow the [numbered tutorial](#run-the-tutorial).
-- **From a complete application:** the
-  [agent reference architecture](https://github.com/restatedev/ai-examples/tree/main/restate-harness/reference-architecture)
-  runs agents behind a web UI, with a message queue, approvals, schedules,
-  sandboxes and child agents. Run it, extend it, or take it apart to build your
-  own harness.
-
-The [documentation](https://docs.restate.dev/harness) covers each feature.
 
 <details>
 <summary>Quickstart prompt</summary>
@@ -75,6 +76,23 @@ Then explain how `src/agent.ts` works, and tell me where to find the invocation 
 ```
 
 </details>
+
+- **With a coding agent:** paste the quickstart prompt above into Claude Code,
+  Codex or another coding agent. It downloads the template, installs the
+  [Restate skills](https://github.com/restatedev/skills), starts a local
+  Restate Server and runs a weather agent.
+- **By hand:** start from the
+  [template](https://github.com/restatedev/ai-examples/tree/main/restate-harness/template),
+  or follow the [numbered tutorial](#run-the-tutorial).
+- **From a complete application:** the
+  [agent reference architecture](https://github.com/restatedev/ai-examples/tree/main/restate-harness/reference-architecture)
+  runs agents behind a web UI, with a message queue, approvals, schedules,
+  sandboxes and child agents. Run it, extend it, or take it apart to build your
+  own harness.
+
+The [documentation](https://docs.restate.dev/harness) covers each feature.
+Before you deploy, review the
+[production checklist](https://docs.restate.dev/harness/production-checklist).
 
 ## Write your first agent
 
@@ -194,105 +212,6 @@ first request returns the agent's reply. The Restate UI at
 Subpaths are imports from `@restatedev/harness`, such as
 `@restatedev/harness/mcp`. `aiModel` accepts an OpenTelemetry `tracer`, and
 marks prompt-cache points for Anthropic and Bedrock unless `caching: false`.
-
-## How it works
-
-The harness runs the agent loop inside your handler: it asks the model for the
-next step, runs the tool calls in the response, and repeats until the model
-answers. Restate makes each part of the loop durable.
-
-### Recover a run from its journal
-
-The harness records every model response and tool result in the handler's
-journal. After a crash, Restate invokes the handler again: completed steps
-return their recorded results, and the run continues with the step that hadn't
-finished.
-
-![A run completes a model call, getWeather and webSearch, and each result is recorded in the journal. The process crashes during executeCommand. After the restart, the run takes the recorded results from the journal, runs executeCommand again, and continues.](.github/images/durable-turn.svg)
-
-You set retry policies on model calls and tools. A terminal error in a tool or
-hook goes to the model, which decides what to do next. An
-`AgentTerminalError` stops the run.
-
-### Retry each parallel tool call on its own
-
-The harness runs the tool calls of one model response concurrently, and each
-call records its own steps. When one step fails, Restate retries only that
-step.
-
-![A model call returns three tool calls that run at the same time. getWeather and webSearch complete and keep their results. readFile fails twice and Restate retries it until it succeeds. All three results go to the next model call.](.github/images/parallel-tool-calls.svg)
-
-Background tools return a pending result immediately, so the model keeps
-working while they run. The run doesn't complete until their results arrive.
-
-### Steer and interrupt a run with durable signals
-
-Pass two Restate signal names to `run`, and any handler can resolve them:
-
-- **Steering** adds a message to the next model call. Running tool calls
-  finish first; a model call in progress is discarded and asked again.
-- **Interruption** cancels unfinished tool calls, including sub-agents and
-  calls to other handlers. The model then summarizes what the run completed.
-
-Restate keeps each signal until the run reads it, also across restarts.
-[Lesson 09](packages/examples/src/lessons/09_support_session.ts) sends both
-from shared handlers of a Virtual Object.
-
-![A caller starts a run. A steering message arrives while webSearch runs; webSearch finishes, and the message is added to the next model call. An interrupt cancels the second webSearch, and the model summarizes what the run completed.](.github/images/steer-interrupt.svg)
-
-### Suspend a run while it waits for approval
-
-A tool with `needsApproval: true` passes the request to your `onApproval`
-handler and waits on a Restate signal. When nothing else in the run is in
-progress, Restate suspends the invocation: no process holds it, and Restate
-keeps only its journal and state.
-When the decision arrives, the run resumes on the deployment that started it,
-even if you deployed a new version in the meantime. Durable sleeps and calls to
-other handlers wait the same way.
-
-![On Monday the run waits for a person to approve a deploy. The run suspends and no process runs it, while version v2 of the service is deployed. When the approval arrives on Tuesday, the run resumes on v1, the deployment that started it, and runs the deploy.](.github/images/durable-wait.svg)
-
-### Replay code-mode programs from the journal
-
-In code mode, the model writes one JavaScript program that calls several tools
-through the `run_program` tool, and only the program's result enters the
-context. The program runs in QuickJS without network, filesystem, timers,
-`Date` or `Math.random`. Each tool call it makes goes through the same
-guardrails, approvals and journal as a direct call. After a crash, the program
-runs again with the recorded results and continues where it stopped.
-
-![The model calls run_program with a JavaScript program that calls getWeather twice and then executeCommand. Each tool call is recorded in the journal. The process crashes during executeCommand. After the restart, the program runs again: both getWeather results come from the journal, executeCommand runs again, and the program's result goes to the model.](.github/images/code-mode.svg)
-
-### Keep the conversation in Virtual Object state
-
-A Virtual Object is a set of handlers with key-value state, addressed by a key.
-A `Conversation` keeps the agent's messages in that state, so you need no
-database. Restate runs one exclusive handler per key at a time, so only one run
-writes a conversation, without locks. Shared handlers read the state alongside
-it, also while a run is in progress.
-
-Messages are stored 8 per key. When the context grows past a limit, the harness
-summarizes older messages, and later runs read the summary and the messages
-after it. In [lesson 09](packages/examples/src/lessons/09_support_session.ts),
-`doTurn` runs the agent and `history` reads the messages. The object preloads
-only the conversation's metadata and summary, so Restate sends the message keys
-when a handler reads them; by default it sends all of an object's state to each
-invocation.
-
-![Inside Restate, the AiSession Virtual Object with key bob keeps the conversation in its key-value state: messages in keys of 8 each, and a summary of messages 0 to 31 in a key of its own. The exclusive doTurn handler reads the summary and the newer keys, does not load the summarized ones, and writes a new key. The shared history handler runs alongside it and reads a page of older keys.](.github/images/state.svg)
-
-## What Restate, the harness and your application each provide
-
-| Layer                        | What it provides                                                                                                                                                                                                                                                   |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Restate**, the runtime     | Durable execution with retries, Virtual Objects with their own state and a queue per key, durable calls and delayed calls, signals and awakeables, suspension while waiting, flow control, an HTTP ingress with idempotency, and a UI to inspect every invocation. |
-| **Restate Harness**, the run | The agent loop inside one handler: model calls, parallel and background tool calls, conversations and their compaction, steering and interruption, approvals, guardrails, MCP, Restate services as tools, sub-agents and forks, code mode and tool search.         |
-| **Your application**         | Everything around the run: which handler runs which agent and which events start it, who can steer, interrupt or approve, where approval requests go, users and authentication, and the UI.                                                                        |
-
-The
-[agent reference architecture](https://github.com/restatedev/ai-examples/tree/main/restate-harness/reference-architecture)
-is one way to build the application layer. Before you deploy, review the
-[production checklist](https://docs.restate.dev/harness/production-checklist).
 
 ## Skills for coding agents
 
