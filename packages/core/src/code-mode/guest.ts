@@ -4,6 +4,7 @@ import variant from "@jitl/quickjs-singlefile-cjs-release-sync";
 import {positiveInteger} from "../limits.js";
 import {
   newQuickJSWASMModuleFromVariant,
+  type QuickJSSyncVariant,
   type QuickJSContext,
   type QuickJSHandle,
   type QuickJSRuntime,
@@ -18,9 +19,17 @@ type State =
   | {status: "fulfilled"; value: Json}
   | {status: "rejected"; error: Failure};
 
+/** The variant package is CommonJS with `__esModule` set. Node binds a default
+ * import to `module.exports`, which holds the variant at `.default`; Bun follows
+ * `__esModule` and binds `exports.default`, the variant itself. */
+export function syncVariantOf(imported: unknown): QuickJSSyncVariant {
+  const {default: inner} = imported as {default?: QuickJSSyncVariant};
+  return inner ?? (imported as QuickJSSyncVariant);
+}
+
 // Embedded WASM also works in the endpoint's single-file esbuild deployment.
 // Initialization failures fail startup, never become model observations.
-const load = () => newQuickJSWASMModuleFromVariant(variant.default);
+const load = () => newQuickJSWASMModuleFromVariant(syncVariantOf(variant));
 let engine = await load();
 let reloading = false;
 

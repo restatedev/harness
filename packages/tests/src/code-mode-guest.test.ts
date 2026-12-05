@@ -1,10 +1,12 @@
 // Regression tests for the QuickJS program guest.
 import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
 import test from "node:test";
 import {type Context} from "@restatedev/restate-sdk";
 import {
   Guest,
   ProgramError,
+  syncVariantOf,
   unknownTool,
   type Outcome,
   type Request,
@@ -329,3 +331,29 @@ void test("output serialization emits requests during the drain and snapshots on
     guest.dispose();
   }
 });
+
+void test("the QuickJS variant resolves from both default-import bindings", () => {
+  const variant = {type: "sync", importFFI() {}, importModuleLoader() {}};
+  // Node binds `module.exports`; Bun follows `__esModule` and binds `exports.default`.
+  assert.equal(syncVariantOf({default: variant}), variant);
+  assert.equal(syncVariantOf(variant), variant);
+});
+
+const bun = spawnSync("bun", ["--version"]);
+void test(
+  "the guest loads and runs a program under Bun",
+  {skip: bun.error ? "bun is not installed" : false},
+  () => {
+    const guest = new URL("../../core/src/code-mode/guest.ts", import.meta.url).href;
+    const script = `
+      const {Guest} = await import(${JSON.stringify(guest)});
+      const guest = new Guest("return 6 * 7;", []);
+      guest.drain();
+      console.log(JSON.stringify(guest.state()));
+      guest.dispose();
+    `;
+    const run = spawnSync("bun", ["-e", script], {encoding: "utf8"});
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(JSON.parse(run.stdout), {status: "fulfilled", value: 42});
+  },
+);
