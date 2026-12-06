@@ -19,6 +19,7 @@ import {docsGuide} from "./17_mcp_tools.js";
 import {agUiThread} from "./18_ag_ui.js";
 import {skilledWriter} from "./19_skills.js";
 import {incidentInvestigation} from "./20_forked_agents.js";
+import {plannedOnboarding} from "./21_planning.js";
 
 export const services = [
   hello,
@@ -46,4 +47,5 @@ export const services = [
   agUiThread,
   skilledWriter,
   incidentInvestigation,
+  plannedOnboarding,
 ];
